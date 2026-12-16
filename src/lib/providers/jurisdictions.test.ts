@@ -19,6 +19,6 @@ describe("pointInJurisdiction", () => {
   it("fails closed on unknown codes and non-finite points", () => {
     expect(pointInJurisdiction("ZZ", -77.28, 39.24)).toBe(false);
     expect(pointInJurisdiction("MD", Number.NaN, 39.24)).toBe(false);
-    expect(BOUNDED_STATES).toEqual(["CT", "IL", "LA", "MD", "NY", "OH", "OK", "PA"]);
+    expect(BOUNDED_STATES).toEqual(["CT", "DC", "IL", "LA", "MA", "MD", "NY", "OH", "OK", "PA", "WA"]);
   });
 });

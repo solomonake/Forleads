@@ -33,6 +33,11 @@ The bench makes each of those a contract that CI checks.
 Held-out by organ before the fixes: fair_housing 7/16, opt_out 2/6, drafts 0/7,
 address 5/7, coverage 6/12. Grounding, notes and contactability already passed.
 
+After the top-metro sources (below), the dev split grew to 80 cases (seven
+coverage cases for the new metros and their border neighbours; one label
+corrected because DC now really has a sales layer): 146 / 146, held-out
+untouched and still sealed.
+
 ## Defects the bench found (all fixed in this change)
 
 1. **Fair Housing linter let stated preferences through.** "No kids", "adults
@@ -67,13 +72,32 @@ address 5/7, coverage 6/12. Grounding, notes and contactability already passed.
 ## Coverage of the 25 largest U.S. metros
 
 Share of probe markets (25 largest metros plus shipped markets, 32 points) with
-a built-in public layer: **sales 19%, assessment 13%, distress 19%, flood 100%**.
+a built-in public layer:
 
-Parcel-level sale or assessment records exist only for New York, Philadelphia,
-Baltimore, Montgomery County MD, Hartford, and Oklahoma City. Twenty-one of the
-25 largest metros get a flood card and an honest gap for everything else,
-including Los Angeles, Chicago (sales and assessment), Dallas, Houston,
-Washington DC, Miami, Atlanta, Boston and Phoenix.
+| | sales | assessment | distress | flood |
+|---|---|---|---|---|
+| First bench run | 19% | 13% | 19% | 100% |
+| With top-metro sources | **28%** | **25%** | 19% | 100% |
+
+### Top-metro sources added (verified live 2026-12-16)
+
+| Metro | Sales | Assessment | How it is queried |
+|---|---|---|---|
+| Chicago (Cook County, IL) | Assessor Parcel Sales | Assessed Values (statutory level, about 10% of market for homes; labelled as such) | Address table to parcel id (PIN), then the records table. Nominal (<$10k) and multi-parcel sales are dropped. An address that maps to more than one PIN (condos, City Hall) cites nothing. Buyer and seller names are never requested. |
+| Washington, DC | OTR last recorded sale | OTR assessment | Parcel polygon at the requested point (Owner Polygons layer). Owner fields are never requested. |
+| Seattle (King County, WA) | Property sales, last 3 years | Appraised land plus improvements (summed; a missing part means no value) | Parcel polygon at the requested point. |
+| Boston, MA | none published | Property Assessment, latest file (PDDL) | House-number filter plus street text on the CKAN datastore. A building address that matches several condo units cites nothing unless the unit is named. |
+
+ArcGIS date fields arrive as epoch milliseconds; they are now converted to ISO
+days, which also fixes any other ArcGIS source that publishes dates that way.
+
+Still uncovered among the 25 largest metros: Los Angeles, Dallas, Houston,
+Miami, Atlanta, Phoenix, San Francisco, Riverside, Detroit, Minneapolis,
+San Diego, Tampa, Denver, St. Louis, Orlando, Charlotte, San Antonio and
+Portland (flood card plus an honest gap). Two probed candidates are blocked:
+San Francisco's portal now redirects to data.sf.gov (not yet reachable from
+the build sandbox; verify before adding), and the LA County portal is no
+longer Socrata (needs a new probe of its ArcGIS services).
 
 ## Gaps, ranked
 
@@ -83,7 +107,7 @@ live before inclusion"); none is added until a probe returns a real record.
 
 | # | Gap | Why it matters | Candidate public sources to verify |
 |---|---|---|---|
-| 1 | Sales and assessment in the top metros | The brief's core number is missing in 21 of 25 metros | Cook County Assessor (Socrata), DC CAMA / ITSPE, SF Assessor roll (Socrata), King County sales, Boston assessment, Detroit property sales, Maricopa, Miami-Dade, LA County, Harris County bulk |
+| 1 | Sales and assessment in the top metros | The brief's core number is still missing in 18 of 25 metros (Chicago, DC, Seattle and Boston closed) | SF Assessor roll (data.sf.gov), LA County Assessor ArcGIS, Detroit property sales, Maricopa, Miami-Dade, Harris County, Boston sales (Mass. registry) |
 | 2 | Building permits | Grounds "updated kitchen / new roof" instead of guessing; feeds repair notes | City permit portals (most top-25 cities publish on Socrata or ArcGIS) |
 | 3 | Tax delinquency and pre-foreclosure | The distress signal agents farm for; today only code violations | County treasurer lists; varies, many paid |
 | 4 | Active listing status (MLS) | Agents must not prospect a home already listed with another agent | RESO Web API / IDX feed under the agent's broker; licensed, not scraped |

@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-16T08:23:30.511Z",
+  "at": "2026-12-16T08:41:00.020Z",
   "ms": 15,
   "seal": {
     "ok": true,
@@ -149,11 +149,11 @@
     {
       "organ": "coverage",
       "split": "dev",
-      "passed": 11,
-      "n": 11,
+      "passed": 18,
+      "n": 18,
       "bar": 1,
       "result": "pass",
-      "detail": "11 of 11",
+      "detail": "18 of 18",
       "failures": []
     },
     {
@@ -172,8 +172,8 @@
     "withCases": 8,
     "missing": []
   },
-  "cases": 139,
-  "passed": 139,
+  "cases": 146,
+  "passed": 146,
   "gaps": {
     "markets": [
       {
@@ -200,13 +200,12 @@
       {
         "market": "Chicago, IL",
         "covered": [
+          "sales",
+          "assessment",
           "distress",
           "hazard"
         ],
-        "missing": [
-          "sales",
-          "assessment"
-        ]
+        "missing": []
       },
       {
         "market": "Dallas, TX",
@@ -233,11 +232,11 @@
       {
         "market": "Washington, DC",
         "covered": [
+          "sales",
+          "assessment",
           "hazard"
         ],
         "missing": [
-          "sales",
-          "assessment",
           "distress"
         ]
       },
@@ -277,11 +276,11 @@
       {
         "market": "Boston, MA",
         "covered": [
+          "assessment",
           "hazard"
         ],
         "missing": [
           "sales",
-          "assessment",
           "distress"
         ]
       },
@@ -332,11 +331,11 @@
       {
         "market": "Seattle, WA",
         "covered": [
+          "sales",
+          "assessment",
           "hazard"
         ],
         "missing": [
-          "sales",
-          "assessment",
           "distress"
         ]
       },
@@ -528,8 +527,8 @@
       }
     ],
     "share": {
-      "sales": 0.19,
-      "assessment": 0.13,
+      "sales": 0.28,
+      "assessment": 0.25,
       "distress": 0.19,
       "hazard": 1
     }

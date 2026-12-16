@@ -1,7 +1,7 @@
 {"_about": "Truthful coverage claims (organ: coverage). sources = the built-in layers whose jurisdiction really contains the point.",
  "cases": [
   {"id": "cv-dev-01", "lng": -77.28, "lat": 39.24, "kind": "sales", "sources": ["maryland-sdat-sales"]},
-  {"id": "cv-dev-02", "lng": -77.0365, "lat": 38.8977, "kind": "sales", "sources": []},
+  {"id": "cv-dev-02", "lng": -77.0365, "lat": 38.8977, "kind": "sales", "sources": ["dc-otr-sales"]},
   {"id": "cv-dev-03", "lng": -77.0365, "lat": 38.8977, "kind": "hazard", "sources": ["fema-nfhl-flood"]},
   {"id": "cv-dev-04", "lng": -74.1724, "lat": 40.7357, "kind": "assessment", "sources": []},
   {"id": "cv-dev-05", "lng": -73.9857, "lat": 40.7484, "kind": "sales", "sources": ["nyc-rolling-sales"]},
@@ -10,5 +10,12 @@
   {"id": "cv-dev-08", "lng": -73.6837, "lat": 40.9807, "kind": "sales", "sources": []},
   {"id": "cv-dev-09", "lng": -75.1196, "lat": 39.9259, "kind": "distress", "sources": []},
   {"id": "cv-dev-10", "lng": -84.5085, "lat": 39.0837, "kind": "distress", "sources": []},
-  {"id": "cv-dev-11", "lng": -75.1652, "lat": 39.9526, "kind": "distress", "sources": ["philadelphia-li-violations"]}
+  {"id": "cv-dev-11", "lng": -75.1652, "lat": 39.9526, "kind": "distress", "sources": ["philadelphia-li-violations"]},
+  {"id": "cv-dev-12", "lng": -87.79, "lat": 41.984, "kind": "sales", "sources": ["cook-county-sales"]},
+  {"id": "cv-dev-13", "lng": -87.346, "lat": 41.593, "kind": "sales", "sources": []},
+  {"id": "cv-dev-14", "lng": -77.0909, "lat": 38.8816, "kind": "assessment", "sources": []},
+  {"id": "cv-dev-15", "lng": -122.3569, "lat": 47.656, "kind": "assessment", "sources": ["king-county-assessments"]},
+  {"id": "cv-dev-16", "lng": -122.6765, "lat": 45.5231, "kind": "sales", "sources": []},
+  {"id": "cv-dev-17", "lng": -71.0589, "lat": 42.3601, "kind": "assessment", "sources": ["boston-assessments"]},
+  {"id": "cv-dev-18", "lng": -71.4128, "lat": 41.824, "kind": "assessment", "sources": []}
  ]}

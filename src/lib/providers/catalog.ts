@@ -27,6 +27,8 @@ export type CatalogStyle =
   | "hmlr-ppd" // HM Land Registry linked-data API, postcode-keyed
   | "dvf-commune" // France DVF per-commune CSV via geo.api.gouv.fr lookup
   | "arcgis-parcel-point" // ArcGIS parcel polygon intersected by the requested WGS84 point
+  | "socrata-pin-join" // Socrata address table -> parcel id -> records table (Cook County)
+  | "ckan-datastore" // CKAN datastore_search: house-number filter + street full-text (Boston)
   | "arcgis-point"; // ArcGIS REST point-intersection query (hazard layers)
 
 export interface CatalogSource {
@@ -351,6 +353,172 @@ export const OPEN_DATA_CATALOG: CatalogSource[] = [
     cfg: { address: "full_address", label: "comp_type_desc", date: "entered_date" },
   },
 
+  // ---- Top-metro sales and assessments (data-gap bench, 2026-12-16) -------
+  {
+    id: "cook-county-sales",
+    jurisdiction: "IL",
+    region: "usa",
+    market: "Cook County, IL (Chicago)",
+    kind: "sales",
+    style: "socrata-pin-join",
+    url: "https://datacatalog.cookcountyil.gov/resource/wvhk-k5uv.json",
+    name: "Cook County Assessor Parcel Sales",
+    homepage: "https://datacatalog.cookcountyil.gov/d/wvhk-k5uv",
+    license: "Cook County Open Data (public; county terms of use, checked 2026-12-16)",
+    bbox: [-88.27, 41.46, -87.52, 42.16],
+    verified: "2026-12-16",
+    cfg: {
+      addressUrl: "https://datacatalog.cookcountyil.gov/resource/3723-97qp.json",
+      addressField: "prop_address_full",
+      cityField: "prop_address_city_name",
+      yearField: "year",
+      pinField: "pin",
+      // Drops nominal ($1) transfers and multi-parcel sales, whose one
+      // combined price is published on every parcel.
+      where: "sale_price > 0 AND sale_filter_less_than_10k = false AND is_multisale = false",
+      order: "sale_date DESC",
+      recordLimit: "5",
+      recordSelect: "pin,sale_date,sale_price,deed_type",
+      amount: "sale_price",
+      date: "sale_date",
+    },
+  },
+  {
+    id: "cook-county-assessments",
+    jurisdiction: "IL",
+    region: "usa",
+    market: "Cook County, IL (Chicago)",
+    kind: "assessment",
+    style: "socrata-pin-join",
+    url: "https://datacatalog.cookcountyil.gov/resource/uzyt-m557.json",
+    name: "Cook County Assessed Values (statutory assessed level, not market value)",
+    homepage: "https://datacatalog.cookcountyil.gov/d/uzyt-m557",
+    license: "Cook County Open Data (public; county terms of use, checked 2026-12-16)",
+    bbox: [-88.27, 41.46, -87.52, 42.16],
+    verified: "2026-12-16",
+    cfg: {
+      addressUrl: "https://datacatalog.cookcountyil.gov/resource/3723-97qp.json",
+      addressField: "prop_address_full",
+      cityField: "prop_address_city_name",
+      yearField: "year",
+      pinField: "pin",
+      order: "year DESC",
+      recordLimit: "1",
+      recordSelect: "pin,year,certified_tot,board_tot,mailed_tot",
+      // Most final stage first: certified, then board of review, then mailed.
+      amountFields: "certified_tot board_tot mailed_tot",
+      // Residential assessed value is about 10% of market value in Cook County.
+      labelFallback: "Assessed value (about 10% of market for homes)",
+    },
+  },
+  {
+    id: "dc-otr-sales",
+    jurisdiction: "DC",
+    region: "usa",
+    market: "Washington, DC",
+    kind: "sales",
+    style: "arcgis-parcel-point",
+    url: "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Property_and_Land_WebMercator/MapServer/40/query",
+    name: "DC Owner Polygons, Office of Tax and Revenue (last recorded sale)",
+    homepage: "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Property_and_Land_WebMercator/MapServer/40",
+    license: "Open Data DC (public; District of Columbia, checked 2026-12-16)",
+    bbox: [-77.12, 38.79, -76.909, 38.996],
+    verified: "2026-12-16",
+    cfg: {
+      address: "PREMISEADD",
+      amount: "SALEPRICE",
+      date: "SALEDATE",
+      where: "SALEPRICE > 0",
+      requireAmount: "true",
+    },
+  },
+  {
+    id: "dc-otr-assessments",
+    jurisdiction: "DC",
+    region: "usa",
+    market: "Washington, DC",
+    kind: "assessment",
+    style: "arcgis-parcel-point",
+    url: "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Property_and_Land_WebMercator/MapServer/40/query",
+    name: "DC Owner Polygons, Office of Tax and Revenue (assessment)",
+    homepage: "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Property_and_Land_WebMercator/MapServer/40",
+    license: "Open Data DC (public; District of Columbia, checked 2026-12-16)",
+    bbox: [-77.12, 38.79, -76.909, 38.996],
+    verified: "2026-12-16",
+    cfg: {
+      address: "PREMISEADD",
+      amount: "ASSESSMENT",
+      where: "ASSESSMENT > 0",
+      requireAmount: "true",
+    },
+  },
+  {
+    id: "king-county-sales",
+    jurisdiction: "WA",
+    region: "usa",
+    market: "King County, WA (Seattle)",
+    kind: "sales",
+    style: "arcgis-parcel-point",
+    url: "https://gismaps.kingcounty.gov/arcgis/rest/services/Property/KingCo_PropertyInfo/MapServer/3/query",
+    name: "King County Property Sales (last 3 years)",
+    homepage: "https://gismaps.kingcounty.gov/arcgis/rest/services/Property/KingCo_PropertyInfo/MapServer/3",
+    license: "King County GIS public map service (checked 2026-12-16)",
+    bbox: [-122.55, 47.08, -121.06, 47.78],
+    verified: "2026-12-16",
+    cfg: {
+      address: "address",
+      amount: "SalePrice",
+      date: "SaleDate",
+      where: "SalePrice > 0",
+      requireAmount: "true",
+    },
+  },
+  {
+    id: "king-county-assessments",
+    jurisdiction: "WA",
+    region: "usa",
+    market: "King County, WA (Seattle)",
+    kind: "assessment",
+    style: "arcgis-parcel-point",
+    url: "https://gismaps.kingcounty.gov/arcgis/rest/services/Property/KingCo_PropertyInfo/MapServer/2/query",
+    name: "King County Parcels (appraised land plus improvements)",
+    homepage: "https://gismaps.kingcounty.gov/arcgis/rest/services/Property/KingCo_PropertyInfo/MapServer/2",
+    license: "King County GIS public map service (checked 2026-12-16)",
+    bbox: [-122.55, 47.08, -121.06, 47.78],
+    verified: "2026-12-16",
+    cfg: {
+      address: "ADDR_FULL",
+      amountSum: "APPRLNDVAL APPR_IMPR",
+      requireAmount: "true",
+      labelFallback: "Appraised value (land plus improvements)",
+    },
+  },
+  {
+    id: "boston-assessments",
+    jurisdiction: "MA",
+    region: "usa",
+    market: "Boston, MA",
+    kind: "assessment",
+    style: "ckan-datastore",
+    url: "https://data.boston.gov/api/3/action/datastore_search",
+    name: "City of Boston Property Assessment (latest file)",
+    homepage: "https://data.boston.gov/dataset/property-assessment",
+    license: "Open Data Commons PDDL (checked 2026-12-16)",
+    bbox: [-71.2, 42.22, -70.98, 42.4],
+    verified: "2026-12-16",
+    cfg: {
+      resource: "ee73430d-96c0-423e-ad21-c4cfb54c8961",
+      numberField: "ST_NUM",
+      fields: "ST_NUM,ST_NAME,UNIT_NUM,CITY,TOTAL_VALUE",
+      addressParts: "ST_NUM ST_NAME",
+      unitField: "UNIT_NUM",
+      amount: "TOTAL_VALUE",
+      // Resource published 2025-12-26 (FY2026 file).
+      asOf: "2025-12-26",
+      labelFallback: "Assessed total value",
+    },
+  },
+
   // ---- Canada ---------------------------------------------------------------
   {
     id: "calgary-assessments",
@@ -662,6 +830,11 @@ function isoDay(value: string | undefined): string | undefined {
   // SDAT publishes dot-separated dates ("2021.12.13", "2024.01"); normalize
   // to ISO so the card shows a real as-of date instead of "date unknown".
   if (/^\d{4}\.\d{2}(\.\d{2})?$/.test(day)) return day.replace(/\./g, "-");
+  // ArcGIS date fields arrive as epoch milliseconds ("1776643200000").
+  if (/^-?\d{11,13}$/.test(value.trim())) {
+    const d = new Date(Number(value.trim()));
+    return Number.isNaN(d.getTime()) ? undefined : d.toISOString().slice(0, 10);
+  }
   return day;
 }
 
@@ -832,12 +1005,139 @@ interface ArcgisFeatureResponse {
   features?: Array<{ attributes?: Record<string, unknown> }>;
 }
 
+/** Total of published component values (land + improvements); undefined unless every part is a number. */
+function summed(record: Record<string, unknown>, fields: string[]): string | undefined {
+  let total = 0;
+  for (const field of fields) {
+    const n = Number(str(record, field)?.replace(/,/g, ""));
+    if (!Number.isFinite(n)) return undefined;
+    total += n;
+  }
+  return total > 0 ? String(total) : undefined;
+}
+
+/** Name words of a street, minus a leading directional, the trailing suffix and any unit ("N LA SALLE ST" -> ["LA", "SALLE"]). */
+function streetNameWords(street: string): { number: string; words: string[] } | null {
+  const m = street.toUpperCase().replace(/[^A-Z0-9 ]/g, " ").trim().match(/^(\d+[A-Z]?)\s+(.+)$/);
+  if (!m) return null;
+  let words = m[2]!.split(/\s+/);
+  const unitAt = words.findIndex((w) => /^(UNIT|APT|APARTMENT|STE|SUITE)$/.test(w));
+  if (unitAt >= 0) words = words.slice(0, unitAt);
+  if (words.length > 1 && /^(N|S|E|W|NE|NW|SE|SW|NORTH|SOUTH|EAST|WEST)$/.test(words[0]!)) words = words.slice(1);
+  if (words.length > 1 && /^(N|S|E|W|NE|NW|SE|SW)$/.test(words.at(-1)!)) words = words.slice(0, -1);
+  const suffixes = new Set(STREET_SUFFIXES.flatMap(([full, abbr]) => [full.toUpperCase(), abbr.toUpperCase()]));
+  if (words.length > 1 && suffixes.has(words.at(-1)!)) words = words.slice(0, -1);
+  return { number: m[1]!, words };
+}
+
+/**
+ * Cook County style: the sales and value tables carry only a parcel id, so the
+ * address table resolves the id first. More than one parcel at the requested
+ * address (condo units, the same street in two suburbs) is ambiguous: the
+ * source contributes nothing rather than citing a neighbour's sale.
+ */
+async function querySocrataPinJoin(source: CatalogSource, q: PropertyQuery): Promise<CatalogMatch[]> {
+  const cfg = source.cfg ?? {};
+  const street = streetPart(q.address);
+  const parsed = streetNameWords(street);
+  if (!parsed || parsed.words.length === 0 || !cfg.addressUrl || !cfg.addressField || !cfg.pinField) return [];
+  const esc = (v: string) => v.replace(/'/g, "''");
+  // Prefix LIKE is index-backed (~0.3s); a leading-wildcard LIKE takes ~6s on
+  // this 30M-row table. No directional guessing: Chicago has 5600 N and 5600 S
+  // of the same street, so an address without one cannot be resolved safely.
+  const dirWord = street.toUpperCase().match(/^\d+[A-Z]?\s+(N|S|E|W|NORTH|SOUTH|EAST|WEST)\s/)?.[1];
+  const dir = dirWord ? `${dirWord.charAt(0)} ` : "";
+  const prefixWhere = `${cfg.addressField} like '${esc(`${parsed.number} ${dir}${parsed.words[0]}`)}%'`;
+  const addrParams = new URLSearchParams({
+    $where: prefixWhere,
+    $select: [cfg.pinField, cfg.addressField, cfg.cityField, cfg.yearField].filter(Boolean).join(","),
+    $limit: "50",
+  });
+  if (cfg.yearField) addrParams.set("$order", `${cfg.yearField} DESC`);
+  const rows = (await fetchJson(`${cfg.addressUrl}?${addrParams.toString()}`)) as Record<string, unknown>[];
+  if (!Array.isArray(rows)) return [];
+
+  const latest = cfg.yearField ? rows.map((r) => str(r, cfg.yearField)).filter(Boolean).sort().at(-1) : undefined;
+  const city = (q.address.split(",")[1] ?? "").replace(/[^A-Za-z ]/g, " ").trim().toUpperCase();
+  const hits = rows.filter((r) => {
+    const address = str(r, cfg.addressField);
+    if (!address || !addressesMatch(address, street)) return false;
+    if (latest && str(r, cfg.yearField) !== latest) return false;
+    return !(city && cfg.cityField && str(r, cfg.cityField) && str(r, cfg.cityField)!.toUpperCase() !== city);
+  });
+  const pins = [...new Set(hits.map((r) => str(r, cfg.pinField)).filter((p): p is string => Boolean(p)))];
+  if (pins.length !== 1) return [];
+  const address = str(hits[0]!, cfg.addressField)!;
+
+  const recParams = new URLSearchParams({
+    $where: `${cfg.pinField} = '${esc(pins[0]!)}'${cfg.where ? ` AND ${cfg.where}` : ""}`,
+    $limit: cfg.recordLimit ?? "25",
+  });
+  // Only the fields we cite: sales rows also carry buyer and seller names.
+  if (cfg.recordSelect) recParams.set("$select", cfg.recordSelect);
+  if (cfg.order) recParams.set("$order", cfg.order);
+  const records = (await fetchJson(`${source.url}?${recParams.toString()}`)) as Record<string, unknown>[];
+  if (!Array.isArray(records)) return [];
+  const matches: CatalogMatch[] = [];
+  for (const record of records) {
+    const amount = cfg.amountFields
+      ? cfg.amountFields.split(" ").map((f) => str(record, f)).find(Boolean)
+      : str(record, cfg.amount);
+    if (!amount || !(Number(amount) > 0)) continue;
+    matches.push({
+      source,
+      address,
+      // "48001.0" and "48001" are the same published figure; drop the float tail.
+      amount: amount.replace(/\.0+$/, ""),
+      date: isoDay(str(record, cfg.date)) ?? (str(record, cfg.yearField) ? `${str(record, cfg.yearField)}-01-01` : undefined),
+      label: cfg.labelFallback,
+    });
+  }
+  return matches;
+}
+
+/** Boston style: CKAN datastore, exact house number filter plus street full-text, matched locally. */
+async function queryCkanDatastore(source: CatalogSource, q: PropertyQuery): Promise<CatalogMatch[]> {
+  const cfg = source.cfg ?? {};
+  const street = streetPart(q.address);
+  const parsed = streetNameWords(street);
+  if (!parsed || parsed.words.length === 0 || !cfg.resource || !cfg.numberField) return [];
+  const params = new URLSearchParams({
+    resource_id: cfg.resource,
+    filters: JSON.stringify({ [cfg.numberField]: parsed.number }),
+    q: parsed.words.join(" "),
+    limit: "25",
+  });
+  if (cfg.fields) params.set("fields", cfg.fields);
+  const data = (await fetchJson(`${source.url}?${params.toString()}`)) as {
+    success?: boolean;
+    result?: { records?: Record<string, unknown>[] };
+  };
+  if (data.success === false) throw new Error("CKAN datastore_search failed");
+  const records = data.result?.records;
+  if (!Array.isArray(records)) throw new Error("CKAN response omitted records");
+  const matches: CatalogMatch[] = [];
+  for (const record of records) {
+    const base = composedAddress(record, cfg);
+    const unit = str(record, cfg.unitField);
+    const address = base && unit ? `${base} UNIT ${unit}` : base;
+    if (!address || !addressesMatch(address, street)) continue;
+    const amount = str(record, cfg.amount)?.replace(/,/g, "");
+    if (!amount || !(Number(amount) > 0)) continue;
+    matches.push({ source, address, amount, date: cfg.asOf, label: cfg.labelFallback });
+  }
+  // A building address without a unit matches every condo in it: ambiguous,
+  // so cite nothing rather than a neighbour's value.
+  return new Set(matches.map((m) => normalizeAddress(m.address))).size > 1 ? [] : matches;
+}
+
 async function queryArcgisParcelPoint(source: CatalogSource, q: PropertyQuery): Promise<CatalogMatch[]> {
   const cfg = source.cfg ?? {};
   const street = streetPart(q.address);
   if (!street || !cfg.address) return [];
 
-  const outFields = [cfg.address, cfg.amount, cfg.date, cfg.label]
+  const sumFields = cfg.amountSum?.split(" ").filter(Boolean) ?? [];
+  const outFields = [cfg.address, cfg.amount, cfg.date, cfg.label, ...sumFields]
     .filter((field): field is string => Boolean(field));
   const params = new URLSearchParams({
     f: "json",
@@ -865,7 +1165,7 @@ async function queryArcgisParcelPoint(source: CatalogSource, q: PropertyQuery): 
     // A boundary point can intersect neighboring polygons. Keep only the
     // parcel whose published situs address matches the requested property.
     if (!address || !addressesMatch(address, street)) continue;
-    const amount = str(record, cfg.amount);
+    const amount = sumFields.length ? summed(record, sumFields) : str(record, cfg.amount);
     if (cfg.requireAmount === "true" && !amount) continue;
     matches.push({
       source,
@@ -1029,6 +1329,8 @@ const HANDLERS: Record<Exclude<CatalogStyle, "arcgis-point">, (s: CatalogSource,
   "hmlr-ppd": queryHmlr,
   "dvf-commune": queryDvf,
   "arcgis-parcel-point": queryArcgisParcelPoint,
+  "socrata-pin-join": querySocrataPinJoin,
+  "ckan-datastore": queryCkanDatastore,
 };
 
 async function queryKinds(q: PropertyQuery, kinds: CatalogKind[]): Promise<CatalogMatch[]> {

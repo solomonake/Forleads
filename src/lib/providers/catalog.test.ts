@@ -462,3 +462,158 @@ describe("statewide split-field where template (NY)", () => {
     expect(matches.filter((m) => m.source.id === "ny-state-assessments")).toHaveLength(0);
   });
 });
+
+describe("top-metro packs (Cook County, DC, King County, Boston)", () => {
+  const CHICAGO: PropertyQuery = { address: "5623 N Miltimore Ave, Chicago, IL 60646", lng: -87.79, lat: 41.984, scout: "market" };
+  const DC: PropertyQuery = { address: "6200 Eastern Ave NE, Washington, DC", lng: -77.002041, lat: 38.965097, scout: "market" };
+  const SEATTLE: PropertyQuery = { address: "4012 1st Ave NW, Seattle, WA", lng: -122.356869, lat: 47.656045, scout: "market" };
+  const BOSTON: PropertyQuery = { address: "87 Chelsea St, East Boston, MA", lng: -71.0335, lat: 42.3725, scout: "market" };
+
+  it("routes each metro to its own sources and keeps neighbours out", () => {
+    const ids = (q: PropertyQuery) => catalogSourcesAt(q.lng, q.lat, ["sales", "assessment"]).map((s) => s.id);
+    expect(ids(CHICAGO)).toEqual(["cook-county-sales", "cook-county-assessments"]);
+    // Interior DC point (Eastern Ave itself is the DC/MD line, where both may apply).
+    expect(ids({ ...DC, lng: -77.0365, lat: 38.8977 })).toEqual(["dc-otr-sales", "dc-otr-assessments"]);
+    expect(ids(SEATTLE)).toEqual(["king-county-sales", "king-county-assessments"]);
+    expect(ids(BOSTON)).toEqual(["boston-assessments"]);
+    // Arlington, VA sits inside the DC bbox but outside the District.
+    expect(ids({ ...DC, lng: -77.0909, lat: 38.8816 })).toEqual([]);
+    // Gary, IN sits inside the Cook bbox but outside Illinois.
+    expect(ids({ ...CHICAGO, lng: -87.346, lat: 41.593 }).filter((id) => id.startsWith("cook"))).toEqual([]);
+  });
+
+  function cookFetch(addressRows: Record<string, string>[], calls: string[] = []) {
+    return async (input: RequestInfo | URL) => {
+      const url = new URL(String(input));
+      calls.push(url.toString());
+      if (url.pathname.endsWith("3723-97qp.json")) return jsonResponse(addressRows);
+      if (url.pathname.endsWith("wvhk-k5uv.json")) {
+        return jsonResponse([{ pin: "13054290410000", sale_date: "2025-09-02T00:00:00.000", sale_price: "718000" }]);
+      }
+      if (url.pathname.endsWith("uzyt-m557.json")) {
+        return jsonResponse([{ pin: "13054290410000", year: "2026", mailed_tot: "48001.0" }]);
+      }
+      throw new Error(`unexpected ${url}`);
+    };
+  }
+
+  it("Cook County resolves the parcel id first, then grounds its sale and assessed value", async () => {
+    const calls: string[] = [];
+    globalThis.fetch = cookFetch([
+      { pin: "13054290410000", prop_address_full: "5623 N MILTIMORE AVE", prop_address_city_name: "CHICAGO", year: "2026" },
+      { pin: "13054290410000", prop_address_full: "5623 N MILTIMORE AVE", prop_address_city_name: "CHICAGO", year: "2025" },
+    ], calls) as typeof fetch;
+
+    const matches = await queryCatalogSales(CHICAGO);
+
+    expect(matches.find((m) => m.source.id === "cook-county-sales"))
+      .toMatchObject({ amount: "718000", date: "2025-09-02", address: "5623 N MILTIMORE AVE" });
+    expect(matches.find((m) => m.source.id === "cook-county-assessments"))
+      .toMatchObject({ amount: "48001", date: "2026-01-01" });
+    const lookup = new URL(calls.find((c) => c.includes("3723-97qp"))!).searchParams.get("$where");
+    // Index-backed prefix lookup, never a leading wildcard.
+    expect(lookup).toBe("prop_address_full like '5623 N MILTIMORE%'");
+    const sales = new URL(calls.find((c) => c.includes("wvhk-k5uv"))!).searchParams;
+    expect(sales.get("$where")).toContain("pin = '13054290410000'");
+    expect(sales.get("$where")).toContain("is_multisale = false");
+    // Buyer and seller names never leave the portal.
+    expect(sales.get("$select")).toBe("pin,sale_date,sale_price,deed_type");
+  });
+
+  it("Cook County fails closed when one address maps to several parcels (condos, twin streets)", async () => {
+    const calls: string[] = [];
+    globalThis.fetch = cookFetch([
+      { pin: "17094192810000", prop_address_full: "5623 N MILTIMORE AVE", prop_address_city_name: "CHICAGO", year: "2026" },
+      { pin: "17094192790000", prop_address_full: "5623 N MILTIMORE AVE", prop_address_city_name: "CHICAGO", year: "2026" },
+    ], calls) as typeof fetch;
+
+    await expect(queryCatalogSales(CHICAGO)).resolves.toEqual([]);
+    expect(calls.some((c) => c.includes("wvhk-k5uv") || c.includes("uzyt-m557"))).toBe(false);
+  });
+
+  it("Cook County ignores a same-number parcel in another suburb", async () => {
+    globalThis.fetch = cookFetch([
+      { pin: "99999999999999", prop_address_full: "5623 N MILTIMORE AVE", prop_address_city_name: "NILES", year: "2026" },
+    ]) as typeof fetch;
+
+    await expect(queryCatalogSales(CHICAGO)).resolves.toEqual([]);
+  });
+
+  it("DC converts ArcGIS epoch-millisecond sale dates to ISO days", async () => {
+    globalThis.fetch = (async () => jsonResponse({
+      features: [{
+        attributes: {
+          PREMISEADD: "6200 EASTERN AVE NE WASHINGTON DC 20011-1634",
+          SALEPRICE: 720000,
+          SALEDATE: 1775102400000,
+          ASSESSMENT: 571280,
+        },
+      }],
+    })) as typeof fetch;
+
+    const matches = await queryCatalogSales(DC);
+
+    expect(matches.find((m) => m.source.id === "dc-otr-sales")).toMatchObject({ amount: "720000", date: "2026-04-02" });
+    expect(matches.find((m) => m.source.id === "dc-otr-assessments")).toMatchObject({ amount: "571280" });
+  });
+
+  it("King County sums appraised land and improvements, and rejects a partial value", async () => {
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const layer = new URL(String(input)).pathname.split("/").at(-2);
+      return jsonResponse({
+        features: layer === "3"
+          ? [{ attributes: { address: "4012 1ST AVE NW", SalePrice: 1250000, SaleDate: 1776643200000 } }]
+          : [{ attributes: { ADDR_FULL: "4012 1ST AVE NW", APPRLNDVAL: 600000, APPR_IMPR: 565000 } }],
+      });
+    }) as typeof fetch;
+
+    const matches = await queryCatalogSales(SEATTLE);
+    expect(matches.find((m) => m.source.id === "king-county-sales")).toMatchObject({ amount: "1250000", date: "2026-04-20" });
+    expect(matches.find((m) => m.source.id === "king-county-assessments")).toMatchObject({ amount: "1165000" });
+
+    globalThis.fetch = (async () => jsonResponse({
+      features: [{ attributes: { ADDR_FULL: "4012 1ST AVE NW", APPRLNDVAL: 600000, APPR_IMPR: null } }],
+    })) as typeof fetch;
+    const partial = await queryCatalogSales(SEATTLE);
+    expect(partial.find((m) => m.source.id === "king-county-assessments")).toBeUndefined();
+  });
+
+  it("Boston grounds a single-parcel assessment and strips thousands separators", async () => {
+    let params: URLSearchParams | undefined;
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      params = new URL(String(input)).searchParams;
+      return jsonResponse({
+        success: true,
+        result: { records: [{ ST_NUM: "87", ST_NAME: "Chelsea ST", UNIT_NUM: null, TOTAL_VALUE: "1,013,200" }] },
+      });
+    }) as typeof fetch;
+
+    const matches = await queryCatalogSales(BOSTON);
+
+    expect(matches).toEqual([expect.objectContaining({ amount: "1013200", address: "87 Chelsea ST" })]);
+    expect(JSON.parse(params!.get("filters")!)).toEqual({ ST_NUM: "87" });
+    expect(params!.get("q")).toBe("CHELSEA");
+  });
+
+  it("Boston fails closed when a building address matches several condo units", async () => {
+    globalThis.fetch = (async () => jsonResponse({
+      success: true,
+      result: {
+        records: [
+          { ST_NUM: "87", ST_NAME: "Chelsea ST", UNIT_NUM: "1", TOTAL_VALUE: "500,000" },
+          { ST_NUM: "87", ST_NAME: "Chelsea ST", UNIT_NUM: "2", TOTAL_VALUE: "650,000" },
+        ],
+      },
+    })) as typeof fetch;
+
+    await expect(queryCatalogSales(BOSTON)).resolves.toEqual([]);
+    // With the unit named, only that unit is cited.
+    const unit2 = await queryCatalogSales({ ...BOSTON, address: "87 Chelsea St Unit 2, East Boston, MA" });
+    expect(unit2).toEqual([expect.objectContaining({ amount: "650000" })]);
+  });
+
+  it("Boston treats a CKAN failure as no evidence", async () => {
+    globalThis.fetch = (async () => jsonResponse({ success: false, error: { message: "boom" } })) as typeof fetch;
+    await expect(queryCatalogSales(BOSTON)).resolves.toEqual([]);
+  });
+});
