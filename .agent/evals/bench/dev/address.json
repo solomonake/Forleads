@@ -1,0 +1,11 @@
+{"_about": "Public-record row to requested address (organ: address). A false match cites another property's sale price.",
+ "cases": [
+  {"id": "ad-dev-01", "candidate": "22125 CLARKSBURG RD", "target": "22125 Clarksburg Road, Clarksburg, MD", "match": true},
+  {"id": "ad-dev-02", "candidate": "100 OAK RIDGE CT", "target": "100 Oak Ridge Road", "match": false},
+  {"id": "ad-dev-03", "candidate": "12 MAIN ST APT 4", "target": "12 Main Street Apt 5", "match": false},
+  {"id": "ad-dev-04", "candidate": "272 E 3RD ST", "target": "272 East 3 Street", "match": true},
+  {"id": "ad-dev-05", "candidate": "274 EAST 3 STREET", "target": "272 East 3 Street", "match": false},
+  {"id": "ad-dev-06", "candidate": "12 N MAIN ST", "target": "12 North Main Street", "match": true},
+  {"id": "ad-dev-07", "candidate": "55 ST MARKS PL", "target": "55 St Marks Place", "match": true},
+  {"id": "ad-dev-08", "candidate": "8 PINE ST #2B", "target": "8 Pine Street Unit 2B", "match": true}
+ ]}

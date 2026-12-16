@@ -2,7 +2,7 @@
   "name": "forleads",
   "version": "1.0.0",
   "private": true,
-  "description": "The living-map agentic CRM for real-estate agents. Every address is a lead; a swarm of grounded AI scouts does the homework, the outreach, and the follow-up — grounded, never guessed.",
+  "description": "The living-map agentic CRM for real-estate agents. Every address is a lead; a swarm of grounded AI scouts does the homework, the outreach, and the follow-up \u2014 grounded, never guessed.",
   "scripts": {
     "predev": "node scripts/sync-maplibre-assets.mjs",
     "dev": "next dev --turbopack",
@@ -19,6 +19,7 @@
     "agent:doctor": "node scripts/agent-doctor.mjs",
     "agent:context": "node scripts/agent-context.mjs",
     "agent:eval": "node scripts/agent-eval.mjs",
+    "bench": "node scripts/bench.mjs",
     "agent:stress": "node scripts/agent-stress.mjs",
     "agent:handoff": "node scripts/agent-handoff.mjs",
     "agent:checkpoint": "node scripts/agent-checkpoint.mjs",

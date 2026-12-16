@@ -1,0 +1,11 @@
+{"_about": "Held-out field notes (organ: notes, bar 0.8).",
+ "cases": [
+  {"id": "nt-held-01", "note": "No one home again.", "situation": "no_contact"},
+  {"id": "nt-held-02", "note": "Thinking of downsizing next year.", "situation": "interested_seller"},
+  {"id": "nt-held-03", "note": "Maybe later, they want to wait a bit.", "situation": "objection:timing"},
+  {"id": "nt-held-04", "note": "Felt the last offer was a lowball.", "situation": "objection:price"},
+  {"id": "nt-held-05", "note": "Already working with an agent from church.", "situation": "objection:agent_loyalty"},
+  {"id": "nt-held-06", "note": "Buyer needs a garage and a yard.", "situation": "buyer_criteria"},
+  {"id": "nt-held-07", "note": "Fixer-upper, siding is falling off.", "situation": "needs_repair_info"},
+  {"id": "nt-held-08", "note": "Interested in selling if the number is right.", "situation": "interested_seller"}
+ ]}

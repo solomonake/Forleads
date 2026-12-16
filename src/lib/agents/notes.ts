@@ -25,12 +25,19 @@ const MATCHERS: Matcher[] = [
   {
     situation: "no_contact",
     confidence: 0.91,
-    patterns: [/no answer/i, /\bknock/i, /nobody/i, /no one/i, /not home/i, /left a card/i],
+    patterns: [
+      /no answer/i, /\bknock/i, /nobody/i, /no one/i, /not home/i, /left a card/i,
+      // Vacancy observations: nobody was reached.
+      /\bvacant/i, /looked empty/i, /mail pil/i, /tall grass/i, /overgrown/i,
+    ],
   },
   {
     situation: "interested_seller",
     confidence: 0.86,
-    patterns: [/too big/i, /downsiz/i, /thinking of selling/i, /interested in selling/i, /kids moved out/i, /empty/i],
+    patterns: [
+      /too big/i, /downsiz/i, /thinking of selling/i, /interested in selling/i, /kids moved out/i,
+      /empty[- ]?nest/i, /hear (?:her|his|their|our|my)? ?options/i, /what (?:it|the house|the home|their home) (?:is|could be) worth/i,
+    ],
   },
   {
     situation: "objection:timing",
@@ -60,7 +67,7 @@ const MATCHERS: Matcher[] = [
   {
     situation: "dead_not_now",
     confidence: 0.83,
-    patterns: [/not interested/i, /do not contact/i, /lose my number/i, /\bnever\b/i, /remove me/i],
+    patterns: [/not interested/i, /do not contact/i, /lose my number/i, /remove me/i],
   },
 ];
 
@@ -105,7 +112,33 @@ const ACTIONS: Record<Situation, SuggestedAction[]> = {
   ],
 };
 
+/**
+ * A request to stop outranks every other signal in the note. "Knocked, owner
+ * said do not contact me" is an opt-out, not a no-answer; "not interested in
+ * selling" is a no, not a seller lead. Fail closed: when in doubt, stop.
+ */
+const OPT_OUT: RegExp[] = [
+  /\b(do not|don'?t|never)\s+(contact|call|text|email|e-mail|knock|mail|write|come back|send|reach out)/i,
+  /\bstop\s+(texting|calling|emailing|e-mailing|sending|contacting|knocking|mailing|writing|reaching out)/i,
+  /\b(remove|take)\s+(me|us|them|him|her)\s+(off|from)\b/i,
+  /\b(remove me|off (the|your|our) (mailing |call )?list|do[- ]not[- ]call list|unsubscribe|opt(ed)?[- ]out)\b/i,
+  /\bnot (interested|selling)\b/i,
+  /\b(lose my number|leave (me|us|them) alone|no solicit)/i,
+];
+
+export function isOptOutNote(body: string): boolean {
+  return OPT_OUT.some((p) => p.test(body));
+}
+
 export function classifyNote(body: string): NoteClassification {
+  if (isOptOutNote(body)) {
+    return {
+      situation: "dead_not_now",
+      confidence: 0.95,
+      suggested_actions: ACTIONS.dead_not_now,
+      reasoning: "The note asks to stop or says no; an opt-out outranks every other signal, so outreach is closed out.",
+    };
+  }
   let best: { situation: Situation; confidence: number } = {
     situation: "unknown",
     confidence: 0.4,

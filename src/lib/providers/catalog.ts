@@ -15,6 +15,7 @@
 import { getCache } from "@/lib/cache";
 import { log } from "@/lib/observability";
 import type { PropertyQuery } from "./types";
+import { pointInJurisdiction, type Jurisdiction } from "./jurisdictions";
 
 export type CatalogKind = "sales" | "assessment" | "distress" | "hazard";
 
@@ -38,8 +39,14 @@ export interface CatalogSource {
   name: string;
   homepage: string;
   license: string;
-  /** [west, south, east, north] coverage in WGS84. */
+  /** [west, south, east, north] coverage in WGS84: a cheap pre-filter only. */
   bbox: [number, number, number, number];
+  /**
+   * Boundary the dataset actually covers (USPS state code, or "US" for a
+   * national layer). A rectangle over Maryland also covers DC and Virginia;
+   * the boundary is what makes the coverage claim true.
+   */
+  jurisdiction?: Jurisdiction;
   /** Live-verified date; stale entries get re-probed, never trusted. */
   verified: string;
   /** Style-specific config (field names, table, etc.). */
@@ -61,6 +68,7 @@ export const OPEN_DATA_CATALOG: CatalogSource[] = [
   // ---- USA ------------------------------------------------------------------
   {
     id: "nyc-rolling-sales",
+    jurisdiction: "NY",
     region: "usa",
     market: "New York City",
     kind: "sales",
@@ -75,6 +83,7 @@ export const OPEN_DATA_CATALOG: CatalogSource[] = [
   },
   {
     id: "philadelphia-opa-sales",
+    jurisdiction: "PA",
     region: "usa",
     market: "Philadelphia",
     kind: "sales",
@@ -89,6 +98,7 @@ export const OPEN_DATA_CATALOG: CatalogSource[] = [
   },
   {
     id: "nyc-hpd-violations",
+    jurisdiction: "NY",
     region: "usa",
     market: "New York City",
     kind: "distress",
@@ -108,6 +118,7 @@ export const OPEN_DATA_CATALOG: CatalogSource[] = [
   },
   {
     id: "chicago-building-violations",
+    jurisdiction: "IL",
     region: "usa",
     market: "Chicago",
     kind: "distress",
@@ -122,6 +133,7 @@ export const OPEN_DATA_CATALOG: CatalogSource[] = [
   },
   {
     id: "philadelphia-li-violations",
+    jurisdiction: "PA",
     region: "usa",
     market: "Philadelphia",
     kind: "distress",
@@ -136,6 +148,7 @@ export const OPEN_DATA_CATALOG: CatalogSource[] = [
   },
   {
     id: "fema-nfhl-flood",
+    jurisdiction: "US",
     region: "usa",
     market: "United States",
     kind: "hazard",
@@ -150,6 +163,7 @@ export const OPEN_DATA_CATALOG: CatalogSource[] = [
 
   {
     id: "oklahoma-county-sales",
+    jurisdiction: "OK",
     region: "usa",
     market: "Oklahoma County, OK",
     kind: "sales",
@@ -170,6 +184,7 @@ export const OPEN_DATA_CATALOG: CatalogSource[] = [
   },
   {
     id: "oklahoma-county-assessments",
+    jurisdiction: "OK",
     region: "usa",
     market: "Oklahoma County, OK",
     kind: "assessment",
@@ -191,6 +206,7 @@ export const OPEN_DATA_CATALOG: CatalogSource[] = [
 
   {
     id: "maryland-sdat-sales",
+    jurisdiction: "MD",
     region: "usa",
     market: "Maryland",
     kind: "sales",
@@ -214,6 +230,7 @@ export const OPEN_DATA_CATALOG: CatalogSource[] = [
   },
   {
     id: "maryland-sdat-assessments",
+    jurisdiction: "MD",
     region: "usa",
     market: "Maryland",
     kind: "assessment",
@@ -235,6 +252,7 @@ export const OPEN_DATA_CATALOG: CatalogSource[] = [
   },
   {
     id: "montgomery-md-code-violations",
+    jurisdiction: "MD",
     region: "usa",
     market: "Montgomery County, MD",
     kind: "distress",
@@ -255,6 +273,7 @@ export const OPEN_DATA_CATALOG: CatalogSource[] = [
 
   {
     id: "connecticut-sales",
+    jurisdiction: "CT",
     region: "usa",
     market: "Connecticut",
     kind: "sales",
@@ -276,6 +295,7 @@ export const OPEN_DATA_CATALOG: CatalogSource[] = [
   },
   {
     id: "ny-state-assessments",
+    jurisdiction: "NY",
     region: "usa",
     market: "New York State",
     kind: "assessment",
@@ -302,6 +322,7 @@ export const OPEN_DATA_CATALOG: CatalogSource[] = [
   },
   {
     id: "nola-code-violations",
+    jurisdiction: "LA",
     region: "usa",
     market: "New Orleans",
     kind: "distress",
@@ -316,6 +337,7 @@ export const OPEN_DATA_CATALOG: CatalogSource[] = [
   },
   {
     id: "cincinnati-code-enforcement",
+    jurisdiction: "OH",
     region: "usa",
     market: "Cincinnati",
     kind: "distress",
@@ -454,7 +476,12 @@ function contains(bbox: [number, number, number, number], lng: number, lat: numb
 }
 
 export function catalogSourcesAt(lng: number, lat: number, kinds: CatalogKind[]): CatalogSource[] {
-  return OPEN_DATA_CATALOG.filter((s) => kinds.includes(s.kind) && contains(s.bbox, lng, lat));
+  return OPEN_DATA_CATALOG.filter(
+    (s) =>
+      kinds.includes(s.kind) &&
+      contains(s.bbox, lng, lat) &&
+      (!s.jurisdiction || pointInJurisdiction(s.jurisdiction, lng, lat)),
+  );
 }
 
 /** Hazard endpoints covering a point, for the risk provider's ArcGIS loop. */
@@ -493,12 +520,50 @@ const STREET_SUFFIXES: [full: string, abbr: string][] = [
   ["av", "ave"],
 ];
 
+/** Matching-only folds: directionals and unit designators (never sent to portals). */
+const MATCH_FOLDS: [full: string, abbr: string][] = [
+  ["north", "n"],
+  ["south", "s"],
+  ["east", "e"],
+  ["west", "w"],
+  ["northeast", "ne"],
+  ["northwest", "nw"],
+  ["southeast", "se"],
+  ["southwest", "sw"],
+  ["apartment", "unit"],
+  ["apt", "unit"],
+  ["suite", "unit"],
+  ["ste", "unit"],
+];
+
+const SUFFIX_ABBRS = new Set(STREET_SUFFIXES.map(([, abbr]) => abbr));
+
 export function normalizeAddress(value: string): string {
-  let out = value.toLowerCase().replace(/[^a-z0-9]+/g, " ");
-  for (const [full, abbr] of STREET_SUFFIXES) {
+  let out = value
+    .toLowerCase()
+    .replace(/#\s*/g, " unit ")
+    .replace(/[^a-z0-9]+/g, " ")
+    // "3rd" and "3" are the same street in different portals.
+    .replace(/\b(\d+)(st|nd|rd|th)\b/g, "$1");
+  for (const [full, abbr] of [...STREET_SUFFIXES, ...MATCH_FOLDS]) {
     out = out.replace(new RegExp(`\\b${full}\\b`, "g"), abbr);
   }
-  return out.trim();
+  return out.replace(/\bunit unit\b/g, "unit").replace(/\s+/g, " ").trim();
+}
+
+/** Street name through its first suffix ("oak ridge rd"), or null if none is found. */
+function streetCore(tokens: string[]): string | null {
+  // Index 1 is skipped so "St Marks Pl" reads "st" as Saint, not Street.
+  for (let i = 2; i < Math.min(tokens.length, 8); i++) {
+    if (tokens[i] === "unit") return null;
+    if (SUFFIX_ABBRS.has(tokens[i]!)) return tokens.slice(1, i + 1).join(" ");
+  }
+  return null;
+}
+
+function unitOf(tokens: string[]): string | null {
+  const i = tokens.indexOf("unit");
+  return i >= 0 ? (tokens[i + 1] ?? null) : null;
 }
 
 /**
@@ -525,6 +590,16 @@ export function addressesMatch(candidate: string, target: string): boolean {
   const candidateTokens = c.split(" ");
   if (targetTokens.length < 3 || candidateTokens.length < 3) return false;
   if (targetTokens[0] !== candidateTokens[0]) return false;
+  // Two different units in one building are two different properties: a
+  // condo's sale price must never be cited for its neighbour.
+  const targetUnit = unitOf(targetTokens);
+  const candidateUnit = unitOf(candidateTokens);
+  if (targetUnit && candidateUnit && targetUnit !== candidateUnit) return false;
+  // When both name a suffix, the whole street must agree: Oak Ridge Rd is not
+  // Oak Ridge Ct, even though the first two words match.
+  const targetCore = streetCore(targetTokens);
+  const candidateCore = streetCore(candidateTokens);
+  if (targetCore && candidateCore) return targetCore === candidateCore;
   const targetStreet = targetTokens.slice(1);
   const candidateStreet = candidateTokens.slice(1);
   const shared = Math.min(targetStreet.length, candidateStreet.length);

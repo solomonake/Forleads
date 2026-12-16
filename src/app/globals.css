@@ -260,8 +260,8 @@ button {
   z-index: 22;
   top: 108px;
   left: 88px;
-  width: min(560px, calc(100% - 132px));
-  padding: 22px 24px;
+  width: min(440px, calc(100% - 132px));
+  padding: 20px 22px;
   border-radius: var(--r-xl);
   background: var(--glass);
   backdrop-filter: var(--blur);
@@ -269,7 +269,6 @@ button {
   border: 1px solid var(--hairline);
   box-shadow: var(--shadow-lift), var(--edge);
 }
-.launch-kicker,
 .ops-kicker,
 .pipeline-kicker {
   font-size: 11px;
@@ -294,36 +293,12 @@ button {
   color: var(--text-2);
   line-height: 1.55;
 }
-.launch-actions,
-.launch-nav,
 .pipeline-actions {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
   margin-top: 16px;
 }
-.launch-chip {
-  border: 1px solid var(--hairline);
-  background: var(--surface-2);
-  color: var(--text);
-  border-radius: var(--r-pill);
-  padding: 8px 14px;
-  font-size: 12.5px;
-  cursor: pointer;
-  transition: transform var(--dur-tap) var(--ease-spring),
-    border-color var(--dur-tap) ease, background var(--dur-tap) ease;
-}
-.launch-chip:hover {
-  border-color: var(--hairline-strong);
-  background: var(--signal-soft);
-}
-.launch-steps {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 18px;
-}
-.launch-step,
 .empty-step {
   display: flex;
   gap: 12px;
@@ -332,7 +307,6 @@ button {
   background: rgba(10, 14, 20, 0.35);
   border: 1px solid var(--hairline);
 }
-.launch-step-num,
 .empty-step-num {
   width: 28px;
   height: 28px;
@@ -344,12 +318,10 @@ button {
   font-weight: 700;
   flex-shrink: 0;
 }
-.launch-step-title,
 .empty-step-title {
   font-size: 13.5px;
   font-weight: 600;
 }
-.launch-step-copy,
 .empty-step-copy {
   margin-top: 4px;
   font-size: 12.5px;
@@ -2287,9 +2259,6 @@ button {
     width: calc(100% - 32px);
     max-height: calc(100% - 128px);
     overflow-y: auto;
-  }
-  .launch-steps {
-    grid-template-columns: 1fr;
   }
   #tools {
     display: none;

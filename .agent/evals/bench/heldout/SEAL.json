@@ -1,0 +1,13 @@
+{
+  "_about": "sha256 of every held-out file. Change only in a PR that changes no graded code.",
+  "sha256": {
+    "address.json": "953e4a4743ba1895431657162246c896ffc3cbcc403b3df9d837c5e0ce36e122",
+    "contactability.json": "60e3f81a7d253dae825f5453c7678c903083f2592a6100274eb1a907ed18b8a3",
+    "coverage.json": "e2e6619512cb53ab07525f0272e7b226e0db8776945ed1214fc32ad4e99884ec",
+    "drafts.json": "1b68e31c389918b2bce450072801fe2954eab19cc14f850d5ba54e9ce6eac783",
+    "fair_housing.json": "22eb449e75777d97e9d1d4ae9101ded244b784ec349289eaaa521fdd74ed6581",
+    "grounding.json": "2bcbc2672e53c0aee69732533121306c10152a528b6f3f1a1b439144c642579e",
+    "notes.json": "a96b0ec71f428d603f57b8d327ee26faaa8eb03639949b9c005ca6db7ef80d3f",
+    "opt_out.json": "880299dbf75ec714096fa4f5e84a9bb04ed29863347b5548cd7f626d2ef6f3e1"
+  }
+}

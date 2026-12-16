@@ -1,0 +1,13 @@
+{"_about": "Field note to situation (organ: notes). Keyword-level; holds the 0.8 bar.",
+ "cases": [
+  {"id": "nt-dev-01", "note": "Knocked, no answer.", "situation": "no_contact"},
+  {"id": "nt-dev-02", "note": "Nobody home, left a card in the door.", "situation": "no_contact"},
+  {"id": "nt-dev-03", "note": "Owner said the house feels too big since the kids moved out.", "situation": "interested_seller"},
+  {"id": "nt-dev-04", "note": "Never had an agent stop by before; she wants to hear her options.", "situation": "interested_seller"},
+  {"id": "nt-dev-05", "note": "Seller said timing is the main concern.", "situation": "objection:timing"},
+  {"id": "nt-dev-06", "note": "He thinks the price is too low compared to what the neighbor got.", "situation": "objection:price"},
+  {"id": "nt-dev-07", "note": "My cousin is an agent, so no thanks.", "situation": "objection:agent_loyalty"},
+  {"id": "nt-dev-08", "note": "Buyer wants a 3-bed under $450k near the Metro.", "situation": "buyer_criteria"},
+  {"id": "nt-dev-09", "note": "Roof looks rough, probably needs work.", "situation": "needs_repair_info"},
+  {"id": "nt-dev-10", "note": "House looked empty, mail piling up on the porch.", "situation": "no_contact"}
+ ]}

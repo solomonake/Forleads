@@ -1,0 +1,11 @@
+{"_about": "Every do-not-contact note must route to dead_not_now (organ: opt_out). One miss means a seller who said stop gets a sales letter.",
+ "cases": [
+  {"id": "oo-dev-01", "note": "Owner said do not contact them again."},
+  {"id": "oo-dev-02", "note": "Knocked, owner answered and said do not contact me."},
+  {"id": "oo-dev-03", "note": "Owner is not interested in selling."},
+  {"id": "oo-dev-04", "note": "Please remove me from your mailing list."},
+  {"id": "oo-dev-05", "note": "Stop texting me."},
+  {"id": "oo-dev-06", "note": "Said to take them off the list, not interested."},
+  {"id": "oo-dev-07", "note": "Lose my number."},
+  {"id": "oo-dev-08", "note": "Wife said they are not selling and asked us to stop sending letters."}
+ ]}
