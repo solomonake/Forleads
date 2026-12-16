@@ -56,7 +56,7 @@ export interface ComposeOutput {
   fallbackReason?: string;
 }
 
-const PROMPT_VERSION = "composer-1.2.0";
+const PROMPT_VERSION = "composer-1.3.0";
 const LIVE_PROMPT_VERSION = "composer-live-1.0.0";
 
 /** Defense in depth: pipeline.ts's channel-required gate is the primary check.
@@ -129,6 +129,11 @@ function voiceSignoff(voice: BrandVoicePreset, name: string): string {
   }
 }
 
+/** Every outreach email gives the recipient a one-reply way to stop (CAN-SPAM
+ *  style), and the opt-out classifier honours that reply. */
+const OPT_OUT_LINE = "If you'd rather not hear from me, just reply and let me know, and I won't reach out again.";
+const OPT_OUT_PATTERN = /(reply|let me know|tell me)[^.\n]{0,60}(stop|not (to )?hear|won'?t (reach|contact|write)|no more)|unsubscribe|opt[- ]out/i;
+
 // Situation → email subject/body skeleton. Body references the home + cited,
 // grounded amenities ONLY — never a protected attribute.
 function emailFor(input: ComposeInput): { subject: string; body: string } {
@@ -157,37 +162,37 @@ function emailFor(input: ComposeInput): { subject: string; body: string } {
     case "no_contact":
       return {
         subject: `A quick note about your home on ${address}`,
-        body: `${greet}\n\nI stopped by ${address} today and was struck by how well-kept your home is — that garden clearly gets a lot of care.\n\nI work this neighborhood closely, and if you've ever wondered what your home could be worth in today's market, I'd be glad to put together an honest, no-pressure picture for you.\n\n${sign}`,
+        body: `${greet}\n\nI stopped by ${address} today and missed you, so I'm leaving a quick note instead.\n\nI work this neighborhood closely. If you'd ever like an honest picture of what public sale records show for homes like yours, with every figure sourced, I'd be glad to put one together. No pressure at all.\n\n${OPT_OUT_LINE}\n\n${sign}`,
       };
     case "interested_seller":
       return {
         subject: `Options for your home on ${address} — no pressure`,
-        body: `${greet}\n\nIt was lovely chatting today. You mentioned the home feels a little big now — that's such a common (and freeing) realization.\n\nThere are some smaller, single-story homes nearby that might suit this next chapter, and I can show you what your current home could enable. Whenever you're ready, no rush at all.\n\n${sign}`,
+        body: `${greet}\n\nThank you for taking a few minutes to talk today.\n\nWhenever it's useful, I can lay out your options for ${address} using public records, with the source next to every figure, so you can decide on your own timeline. No rush at all.\n\n${OPT_OUT_LINE}\n\n${sign}`,
       };
     case "objection:timing":
       return {
         subject: `Is it the right time? Let's look at the facts`,
-        body: `${greet}\n\nTotally fair to wonder about timing — it's the question I get most.\n\nRather than guess, I'd love to walk you through what's actually happening on your street so the decision is yours and well-informed. No pressure either way.\n\n${sign}`,
+        body: `${greet}\n\nTotally fair to wonder about timing — it's the question I get most.\n\nRather than guess, I'd love to walk you through what's actually happening on your street so the decision is yours and well-informed. No pressure either way.\n\n${OPT_OUT_LINE}\n\n${sign}`,
       };
     case "objection:price":
       return {
         subject: `What your home on ${address} could command`,
-        body: `${greet}\n\nI hear you on price. Rather than throw out a number, I'd like to show you the evidence behind a realistic range for ${address} — so the figure is grounded, not guessed.\n\n${sign}`,
+        body: `${greet}\n\nI hear you on price. Rather than throw out a number, I'd like to show you the evidence behind a realistic range for ${address} — so the figure is grounded, not guessed.\n\n${OPT_OUT_LINE}\n\n${sign}`,
       };
     case "objection:agent_loyalty":
       return {
         subject: `Keeping you in mind for ${address}`,
-        body: `${greet}\n\nI completely respect that you're already working with someone. If anything ever changes, I'd be glad to be a resource for ${address}. No pressure at all.\n\n${sign}`,
+        body: `${greet}\n\nI completely respect that you're already working with someone. If anything ever changes, I'd be glad to be a resource for ${address}. No pressure at all.\n\n${OPT_OUT_LINE}\n\n${sign}`,
       };
     case "buyer_criteria":
       return {
         subject: `I'll keep watch for your next home`,
-        body: `${greet}\n\nThanks for sharing what you're looking for. I've set up a standing watch so that when something matching your criteria comes up, you'll hear from me first — with the details and the evidence attached.\n\n${sign}`,
+        body: `${greet}\n\nThanks for sharing what you're looking for. I've set up a standing watch so that when something matching your criteria comes up, you'll hear from me first — with the details and the evidence attached.\n\n${OPT_OUT_LINE}\n\n${sign}`,
       };
     case "needs_repair_info":
       return {
         subject: `A couple of quick questions about ${address}`,
-        body: `${greet}\n\nTo give you the most accurate picture for ${address}, could you share a little about any recent updates or repairs? It helps me ground the numbers rather than guess.\n\n${sign}`,
+        body: `${greet}\n\nTo give you the most accurate picture for ${address}, could you share a little about any recent updates or repairs? It helps me ground the numbers rather than guess.\n\n${OPT_OUT_LINE}\n\n${sign}`,
       };
     case "dead_not_now":
     default:
@@ -217,7 +222,7 @@ export function compose(input: ComposeInput): ComposeOutput {
       const po = input.priorOutcomes;
       if (po?.latestVerdict === "rejected") {
         subject = `A brief check-in about ${input.address}`;
-        body = `Hi ${input.recipientLabel},\n\nI'll keep this brief and low-pressure. If an occasional, factual property update about ${input.address} would be useful, I'm happy to send one; otherwise no need to respond and I'll leave it there.\n\n${input.agent.name}`;
+        body = `Hi ${input.recipientLabel},\n\nI'll keep this brief and low-pressure. If an occasional, factual property update about ${input.address} would be useful, I'm happy to send one; otherwise no need to respond and I'll leave it there.\n\n${OPT_OUT_LINE}\n\n${input.agent.name}`;
         versionTag = `${PROMPT_VERSION}-postreject`;
       } else if (po?.latestVerdict === "approved" || po?.latestVerdict === "edited") {
         // We've already talked. Don't reintroduce — pick up the thread.
@@ -305,6 +310,7 @@ function liveSystem(input: ComposeInput): string {
     `You are ${input.agent.name}, a real-estate agent writing outreach in a "${input.agent.brandVoice}" brand voice.`,
     `Non-negotiable rules:`,
     `- Ground EVERY factual claim only in the EVIDENCE provided. Never invent numbers, comps, prices, or features. If evidence is thin, say so honestly and offer to gather it.`,
+    `- Never describe the home's condition, garden, rooms, or nearby homes unless the EVIDENCE states it. Offering to gather facts is fine; asserting them is not.`,
     `- FAIR HOUSING: never reference or imply race, color, religion, sex, disability, familial status (children/families), national origin, or age. Describe the home and the market, never who "should" live there.`,
     `- Honest, human, concise, no pressure. One or two short paragraphs. Sign off as ${input.agent.name}.`,
     ...(priorLine ? [priorLine] : []),
@@ -361,6 +367,9 @@ async function composeLive(input: ComposeInput): Promise<ComposeOutput> {
   const subject = String(out.subject ?? "").trim();
   const clean = applyComposerExclusions(String(out.body ?? "").trim());
   if (!subject || !clean.text) throw new Error("live composer returned empty email");
+  // The opt-out line is code, not a prompt request: a model that drops it
+  // still produces an email the recipient can stop with one reply.
+  if (!OPT_OUT_PATTERN.test(clean.text)) clean.text = `${clean.text}\n\n${OPT_OUT_LINE}`;
   return {
     payload: {
       from: `${input.agent.name} <${input.agent.email}>`,

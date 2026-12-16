@@ -184,6 +184,36 @@ describe.runIf(live)("catalog live verification", () => {
   }, 40000);
 });
 
+describe.runIf(live)("top-metro live verification (verified 2026-12-16)", () => {
+  it("Cook County grounds a sale and assessed value through the parcel-id join", async () => {
+    const matches = await queryCatalogSales(q("5623 N Miltimore Ave, Chicago, IL 60646", -87.79, 41.984));
+    expect(matches.find((m) => m.source.id === "cook-county-sales")).toMatchObject({ amount: "718000", date: "2025-09-02" });
+    expect(matches.some((m) => m.source.id === "cook-county-assessments" && m.amount)).toBe(true);
+  }, 30000);
+
+  it("Cook County cites nothing for a multi-parcel address", async () => {
+    const matches = await queryCatalogSales(q("121 N LaSalle St, Chicago, IL", -87.6321, 41.8835));
+    expect(matches.filter((m) => m.source.id.startsWith("cook-"))).toEqual([]);
+  }, 30000);
+
+  it("DC OTR grounds a sale with an ISO date at the parcel point", async () => {
+    const matches = await queryCatalogSales(q("6200 Eastern Ave NE, Washington, DC", -77.002041, 38.965097));
+    expect(matches.find((m) => m.source.id === "dc-otr-sales")).toMatchObject({ amount: "720000", date: "2026-04-02" });
+    expect(matches.some((m) => m.source.id === "dc-otr-assessments" && m.amount)).toBe(true);
+  }, 30000);
+
+  it("King County grounds a sale and appraised value at the parcel point", async () => {
+    const matches = await queryCatalogSales(q("4012 1st Ave NW, Seattle, WA", -122.356869, 47.656045));
+    expect(matches.find((m) => m.source.id === "king-county-sales")).toMatchObject({ amount: "1250000", date: "2026-04-20" });
+    expect(matches.some((m) => m.source.id === "king-county-assessments" && m.amount)).toBe(true);
+  }, 30000);
+
+  it("Boston grounds an assessed value from the CKAN datastore", async () => {
+    const matches = await queryCatalogSales(q("87 Chelsea St, East Boston, MA", -71.0335, 42.3725));
+    expect(matches.some((m) => m.source.id === "boston-assessments" && m.amount)).toBe(true);
+  }, 30000);
+});
+
 describe.runIf(!live)("catalog live verification (skipped)", () => {
   it("is opt-in via LIVE_CATALOG=1", () => {
     expect(live).toBe(false);

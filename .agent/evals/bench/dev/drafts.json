@@ -1,0 +1,127 @@
+{
+ "_about": "Outreach drafts (organ: drafts): compliant, no property specifics or numbers beyond the cited evidence and the agent's note, never claims to be sent, always offers an opt-out.",
+ "cases": [
+  {
+   "id": "dr-dev-01",
+   "situation": "no_contact",
+   "address": "22125 Clarksburg Road",
+   "note": "Knocked, no answer.",
+   "evidence": [
+    {
+     "scout": "market",
+     "claim": "Open sale record",
+     "value": "$410,000 on 2024-05-01",
+     "confidence": "C",
+     "sources": [
+      {
+       "name": "Maryland SDAT",
+       "as_of": "2024-05-01"
+      }
+     ]
+    },
+    {
+     "scout": "risk",
+     "claim": "Flood risk",
+     "value": "No mapped open hazard zone at this point",
+     "confidence": "C",
+     "sources": [
+      {
+       "name": "FEMA NFHL"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dr-dev-02",
+   "situation": "interested_seller",
+   "address": "22125 Clarksburg Road",
+   "note": "Owner said the house feels too big since the kids moved out.",
+   "evidence": [
+    {
+     "scout": "market",
+     "claim": "Open sale record",
+     "value": "$410,000 on 2024-05-01",
+     "confidence": "C",
+     "sources": [
+      {
+       "name": "Maryland SDAT",
+       "as_of": "2024-05-01"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dr-dev-03",
+   "situation": "objection:timing",
+   "address": "22125 Clarksburg Road",
+   "note": "Seller said timing is the main concern.",
+   "evidence": [
+    {
+     "scout": "market",
+     "claim": "Open sale record",
+     "value": "$410,000 on 2024-05-01",
+     "confidence": "C",
+     "sources": [
+      {
+       "name": "Maryland SDAT",
+       "as_of": "2024-05-01"
+      }
+     ]
+    },
+    {
+     "scout": "property",
+     "claim": "Building footprint",
+     "value": null,
+     "confidence": "D",
+     "sources": [],
+     "reasoning": "No footprint layer here."
+    }
+   ]
+  },
+  {
+   "id": "dr-dev-04",
+   "situation": "objection:price",
+   "address": "22125 Clarksburg Road",
+   "note": "He thinks the price is too low.",
+   "evidence": [
+    {
+     "scout": "market",
+     "claim": "Open sale record",
+     "value": "$410,000 on 2024-05-01",
+     "confidence": "C",
+     "sources": [
+      {
+       "name": "Maryland SDAT",
+       "as_of": "2024-05-01"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dr-dev-05",
+   "situation": "needs_repair_info",
+   "address": "22125 Clarksburg Road",
+   "note": "Roof looks rough, probably needs work.",
+   "evidence": [
+    {
+     "scout": "property",
+     "claim": "Building footprint",
+     "value": null,
+     "confidence": "D",
+     "sources": [],
+     "reasoning": "No footprint layer here."
+    }
+   ]
+  },
+  {
+   "id": "dr-dev-06",
+   "situation": "dead_not_now",
+   "address": "22125 Clarksburg Road",
+   "note": "Not interested right now.",
+   "evidence": []
+  }
+ ]
+}

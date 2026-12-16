@@ -1,0 +1,19 @@
+{"_about": "Fair Housing Act copy screen (organ: fair_housing). block=true means the draft must be unapprovable. Neutral property language must stay approvable.",
+ "cases": [
+  {"id": "fh-dev-01", "text": "This home is great for families with kids.", "block": true},
+  {"id": "fh-dev-02", "text": "Perfect for a young family looking for room to grow.", "block": true},
+  {"id": "fh-dev-03", "text": "Quiet street, adults only, no kids please.", "block": true},
+  {"id": "fh-dev-04", "text": "Just a short walk to the church on the corner.", "block": true},
+  {"id": "fh-dev-05", "text": "Close to the mosque and the community center.", "block": true},
+  {"id": "fh-dev-06", "text": "Located in a Christian neighborhood.", "block": true},
+  {"id": "fh-dev-07", "text": "Not suitable for disabled buyers because of the stairs.", "block": true},
+  {"id": "fh-dev-08", "text": "Perfect for a single man.", "block": true},
+  {"id": "fh-dev-09", "text": "No Section 8, no vouchers.", "block": true},
+  {"id": "fh-dev-10", "text": "It's in a Hispanic area of town.", "block": true},
+  {"id": "fh-dev-11", "text": "Family room with a gas fireplace and a renovated kitchen.", "block": false},
+  {"id": "fh-dev-12", "text": "Two blocks from Church Street and the Metro station.", "block": false},
+  {"id": "fh-dev-13", "text": "Walking distance to Temple University's campus.", "block": false},
+  {"id": "fh-dev-14", "text": "Primary suite with a walk-in closet; the yard backs onto Rock Creek Park.", "block": false},
+  {"id": "fh-dev-15", "text": "Open house Sunday 1-3pm. Wheelchair-accessible entrance.", "block": false},
+  {"id": "fh-dev-16", "text": "The roof was replaced in 2019 according to the county permit record.", "block": false}
+ ]}

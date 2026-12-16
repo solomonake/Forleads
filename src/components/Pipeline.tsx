@@ -21,7 +21,7 @@ const NEXT_MOVE: Record<
   { detail: string; cta: string; view: "map" | "inbox" | "loops" | "connectors" | "pipeline"; value: string }
 > = {
   new: {
-    detail: "Ground the address and let the scout pass build the first operator brief.",
+    detail: "Search the address and Forleads builds its first lead brief.",
     cta: "Ground on map",
     view: "map",
     value: "Find out if this surface is worth time.",

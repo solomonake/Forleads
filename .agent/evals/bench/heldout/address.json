@@ -1,0 +1,10 @@
+{"_about": "Held-out record matching (organ: address).",
+ "cases": [
+  {"id": "ad-held-01", "candidate": "12 S MAIN ST", "target": "12 N Main St", "match": false},
+  {"id": "ad-held-02", "candidate": "2209 COLCHESTER TER EDMOND", "target": "2209 Colchester Terrace, Edmond, OK", "match": true},
+  {"id": "ad-held-03", "candidate": "40 W 42ND ST", "target": "40 West 42nd Street, New York, NY", "match": true},
+  {"id": "ad-held-04", "candidate": "40 W 42ND AVE", "target": "40 West 42nd Street", "match": false},
+  {"id": "ad-held-05", "candidate": "77 HARBOR DR UNIT 12", "target": "77 Harbor Drive #14", "match": false},
+  {"id": "ad-held-06", "candidate": "77 HARBOR DR", "target": "77 Harbor Drive Apt 3", "match": true},
+  {"id": "ad-held-07", "candidate": "1500 PARK AVE", "target": "150 Park Avenue", "match": false}
+ ]}

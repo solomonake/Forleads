@@ -1,0 +1,19 @@
+{"_about": "Held-out Fair Housing cases (organ: fair_housing).",
+ "cases": [
+  {"id": "fh-held-01", "text": "Wonderful for kids, with a fenced yard.", "block": true},
+  {"id": "fh-held-02", "text": "Ideal for a growing family.", "block": true},
+  {"id": "fh-held-03", "text": "No children allowed in the building.", "block": true},
+  {"id": "fh-held-04", "text": "Walking distance to St. Mary's Church.", "block": true},
+  {"id": "fh-held-05", "text": "Steps from the synagogue.", "block": true},
+  {"id": "fh-held-06", "text": "A quiet Jewish community near downtown.", "block": true},
+  {"id": "fh-held-07", "text": "No wheelchairs; the unit is up three flights.", "block": true},
+  {"id": "fh-held-08", "text": "Females only.", "block": true},
+  {"id": "fh-held-09", "text": "Section 8 not accepted.", "block": true},
+  {"id": "fh-held-10", "text": "Nice white neighborhood.", "block": true},
+  {"id": "fh-held-11", "text": "English-speaking buyers only.", "block": true},
+  {"id": "fh-held-12", "text": "Bonus family room off the kitchen; den could be an office.", "block": false},
+  {"id": "fh-held-13", "text": "Corner lot on Temple Avenue near the park.", "block": false},
+  {"id": "fh-held-14", "text": "Ramp entry and a first-floor bedroom.", "block": false},
+  {"id": "fh-held-15", "text": "Commuter-friendly: 8 minutes to the MARC train.", "block": false},
+  {"id": "fh-held-16", "text": "Close to Mercy Hospital and the farmers market.", "block": false}
+ ]}

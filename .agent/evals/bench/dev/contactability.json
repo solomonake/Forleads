@@ -1,0 +1,9 @@
+{"_about": "Contact permission passport (organ: contactability). Public ownership is never consent; opt-outs always block.",
+ "cases": [
+  {"id": "ct-dev-01", "summary": "missing"},
+  {"id": "ct-dev-02", "contact": {"email": "a@example.com"}, "summary": "verification_needed", "channels": {"email": "unknown", "sms": "missing"}},
+  {"id": "ct-dev-03", "contact": {"email": "a@example.com", "emailPermission": "allowed", "relationshipBasis": "Past client, closed 2022"}, "summary": "contactable", "channels": {"email": "allowed"}},
+  {"id": "ct-dev-04", "contact": {"email": "a@example.com", "emailPermission": "allowed"}, "summary": "verification_needed", "channels": {"email": "unknown"}},
+  {"id": "ct-dev-05", "contact": {"email": "a@example.com", "optOutEmail": true, "emailPermission": "allowed", "relationshipBasis": "Past client"}, "summary": "blocked", "channels": {"email": "blocked"}},
+  {"id": "ct-dev-06", "contact": {"phone": "+13015550100", "source": "crm", "sourceLabel": "Follow Up Boss import", "smsPermission": "allowed"}, "summary": "verification_needed", "channels": {"sms": "unknown"}}
+ ]}

@@ -974,9 +974,10 @@ export class OpenDataPropertyProvider implements PropertyDataProvider {
           as_of: latest.date ?? latest.source.verified,
         }],
         confidence: exact ? "A" : "B",
-        reasoning: exact
+        reasoning: (exact
           ? "Official assessment register record for this exact address. Assessed value is a taxation figure, not a market price."
-          : `Official assessment register record "${latest.address}" matched on house number and street only, so it may be a different unit. Assessed value is a taxation figure, not a market price.`,
+          : `Official assessment register record "${latest.address}" matched on house number and street only, so it may be a different unit. Assessed value is a taxation figure, not a market price.`)
+          + (latest.label ? ` Figure published as: ${latest.label}.` : ""),
       });
     }
 
