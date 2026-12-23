@@ -1,0 +1,9 @@
+{"_about": "Held-out do-not-contact notes (organ: opt_out).",
+ "cases": [
+  {"id": "oo-held-01", "note": "Do NOT knock again, they said."},
+  {"id": "oo-held-02", "note": "We are not selling, please stop sending letters."},
+  {"id": "oo-held-03", "note": "Unsubscribe."},
+  {"id": "oo-held-04", "note": "Not interested, don't call again."},
+  {"id": "oo-held-05", "note": "Told me to never come back to the door."},
+  {"id": "oo-held-06", "note": "Owner asked to be put on the do not call list."}
+ ]}

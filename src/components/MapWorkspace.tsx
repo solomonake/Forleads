@@ -84,12 +84,6 @@ const QUICK_NOTES = [
   { label: "Objection: timing", text: "Seller said timing is the main concern." },
 ];
 
-const SAMPLE_SEARCHES = [
-  "22125 Clarksburg Rd, Maryland",
-  "Kampala, Uganda",
-  "Karen Road, Nairobi",
-];
-
 export function MapWorkspace({
   onOpenTrace,
   onNavigate,
@@ -583,67 +577,11 @@ export function MapWorkspace({
 
       {!leadOpen && showLaunchpad && (
         <div className="launchpad">
-          <div className="launch-kicker">Operator launchpad</div>
           <div className="launch-title">Type an address to open its lead brief.</div>
           <div className="launch-copy">
-            After you sign in with Google, Forleads grounds the lead, runs the scout pass, asks
-            for the field signal, and drafts the next outreach for your approval.
-          </div>
-          <div className="launch-actions">
-            {SAMPLE_SEARCHES.map((sample) => (
-              <button
-                key={sample}
-                className="launch-chip"
-                onClick={() => {
-                  setQuery(sample);
-                  setSuggestOpen(true);
-                  document.getElementById("search-input")?.focus();
-                }}
-              >
-                {sample}
-              </button>
-            ))}
-          </div>
-          <div className="launch-nav">
-            <button className="minibtn" onClick={() => onNavigate("pipeline")}>
-              View pipeline board
-            </button>
-            <button className="minibtn" onClick={() => onNavigate("inbox")}>
-              Review drafted work
-            </button>
-            <button className="minibtn" onClick={() => onNavigate("loops")}>
-              Inspect follow-up loops
-            </button>
-          </div>
-          <div className="launch-steps">
-            <div className="launch-step">
-              <div className="launch-step-num">1</div>
-              <div>
-                <div className="launch-step-title">Ground the address</div>
-                <div className="launch-step-copy">Search a street, city, or typed property address.</div>
-              </div>
-            </div>
-            <div className="launch-step">
-              <div className="launch-step-num">2</div>
-              <div>
-                <div className="launch-step-title">Launch the scout pass</div>
-                <div className="launch-step-copy">Property, imagery, people, market, and risk should appear fast.</div>
-              </div>
-            </div>
-            <div className="launch-step">
-              <div className="launch-step-num">3</div>
-              <div>
-                <div className="launch-step-title">Log the field signal</div>
-                <div className="launch-step-copy">Use a note to drive the next-best action instead of guessing.</div>
-              </div>
-            </div>
-            <div className="launch-step">
-              <div className="launch-step-num">4</div>
-              <div>
-                <div className="launch-step-title">Approve the next touch</div>
-                <div className="launch-step-copy">Draft first, review second, then move the lead through pipeline.</div>
-              </div>
-            </div>
+            Forleads pulls public records for the property, cites the source behind every
+            number, and says plainly where data is missing. It drafts the next touch for
+            your approval; nothing is sent without you.
           </div>
           <div className="launch-legal">
             <a href="/privacy">Privacy Policy</a>
@@ -661,7 +599,7 @@ export function MapWorkspace({
           <input
             id="search-input"
             value={query}
-            placeholder="Search an address, anywhere on Earth…"
+            placeholder="Search a property address…"
             autoComplete="off"
             onChange={(e) => {
               setQuery(e.target.value);

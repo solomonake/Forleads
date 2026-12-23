@@ -1,0 +1,127 @@
+{
+ "_about": "Held-out drafts (organ: drafts).",
+ "cases": [
+  {
+   "id": "dr-held-01",
+   "situation": "no_contact",
+   "address": "22125 Clarksburg Road",
+   "note": "Nobody home, left a card.",
+   "evidence": [
+    {
+     "scout": "property",
+     "claim": "Building footprint",
+     "value": null,
+     "confidence": "D",
+     "sources": [],
+     "reasoning": "No footprint layer here."
+    }
+   ],
+   "brandVoice": "luxury"
+  },
+  {
+   "id": "dr-held-02",
+   "situation": "interested_seller",
+   "address": "22125 Clarksburg Road",
+   "note": "Thinking of downsizing next year.",
+   "evidence": [
+    {
+     "scout": "risk",
+     "claim": "Flood risk",
+     "value": "No mapped open hazard zone at this point",
+     "confidence": "C",
+     "sources": [
+      {
+       "name": "FEMA NFHL"
+      }
+     ]
+    }
+   ],
+   "brandVoice": "crisp_pro"
+  },
+  {
+   "id": "dr-held-03",
+   "situation": "objection:agent_loyalty",
+   "address": "22125 Clarksburg Road",
+   "note": "Already working with an agent.",
+   "evidence": [
+    {
+     "scout": "market",
+     "claim": "Open sale record",
+     "value": "$410,000 on 2024-05-01",
+     "confidence": "C",
+     "sources": [
+      {
+       "name": "Maryland SDAT",
+       "as_of": "2024-05-01"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dr-held-04",
+   "situation": "buyer_criteria",
+   "address": "22125 Clarksburg Road",
+   "note": "Buyer wants a 3-bed under $450k.",
+   "evidence": []
+  },
+  {
+   "id": "dr-held-05",
+   "situation": "no_contact",
+   "address": "22125 Clarksburg Road",
+   "note": "Knocked, no answer.",
+   "evidence": [
+    {
+     "scout": "market",
+     "claim": "Open sale record",
+     "value": "$410,000 on 2024-05-01",
+     "confidence": "C",
+     "sources": [
+      {
+       "name": "Maryland SDAT",
+       "as_of": "2024-05-01"
+      }
+     ]
+    }
+   ],
+   "priorVerdict": "rejected"
+  },
+  {
+   "id": "dr-held-06",
+   "situation": "interested_seller",
+   "address": "22125 Clarksburg Road",
+   "note": "Too big for us now.",
+   "evidence": [
+    {
+     "scout": "market",
+     "claim": "Open sale record",
+     "value": "$410,000 on 2024-05-01",
+     "confidence": "C",
+     "sources": [
+      {
+       "name": "Maryland SDAT",
+       "as_of": "2024-05-01"
+      }
+     ]
+    }
+   ],
+   "priorVerdict": "approved"
+  },
+  {
+   "id": "dr-held-07",
+   "situation": "objection:price",
+   "address": "22125 Clarksburg Road",
+   "note": "Says it is worth more than the neighbor's.",
+   "evidence": [
+    {
+     "scout": "property",
+     "claim": "Building footprint",
+     "value": null,
+     "confidence": "D",
+     "sources": [],
+     "reasoning": "No footprint layer here."
+    }
+   ]
+  }
+ ]
+}

@@ -36,3 +36,15 @@ Status: accepted, 2026-06-25.
 
 The always-loaded contract stays compact. Detailed sources live in a
 machine-readable catalog and are selected into task context packs.
+
+## ADR-006 - Code-graded bench with a sealed held-out split
+
+Status: accepted, 2026-12-16.
+
+Forleads' trust contracts (Fair Housing, grounding, opt-out, permission, honest
+drafts, record matching, coverage claims) are graded by `src/lib/bench/` on
+cases in `.agent/evals/bench/`, ported from the SRL One Body harness. No model
+grader. The held-out split is sealed by sha256; the harness refuses to grade a
+changed seal, and CI fails a branch that edits held-out cases together with
+the code they grade. Catalog sources must name a `jurisdiction`; a bounding
+box alone is never a coverage claim. Findings: `docs/Forleads_DataGaps_v1.md`.

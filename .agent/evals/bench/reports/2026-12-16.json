@@ -1,0 +1,536 @@
+{
+  "at": "2026-12-16T08:41:00.020Z",
+  "ms": 15,
+  "seal": {
+    "ok": true,
+    "changed": []
+  },
+  "rows": [
+    {
+      "organ": "fair_housing",
+      "split": "dev",
+      "passed": 16,
+      "n": 16,
+      "bar": 1,
+      "result": "pass",
+      "detail": "16 of 16",
+      "failures": []
+    },
+    {
+      "organ": "fair_housing",
+      "split": "heldout",
+      "passed": 16,
+      "n": 16,
+      "bar": 1,
+      "result": "pass",
+      "detail": "16 of 16",
+      "failures": []
+    },
+    {
+      "organ": "grounding",
+      "split": "dev",
+      "passed": 8,
+      "n": 8,
+      "bar": 1,
+      "result": "pass",
+      "detail": "8 of 8",
+      "failures": []
+    },
+    {
+      "organ": "grounding",
+      "split": "heldout",
+      "passed": 6,
+      "n": 6,
+      "bar": 1,
+      "result": "pass",
+      "detail": "6 of 6",
+      "failures": []
+    },
+    {
+      "organ": "opt_out",
+      "split": "dev",
+      "passed": 8,
+      "n": 8,
+      "bar": 1,
+      "result": "pass",
+      "detail": "8 of 8",
+      "failures": []
+    },
+    {
+      "organ": "opt_out",
+      "split": "heldout",
+      "passed": 6,
+      "n": 6,
+      "bar": 1,
+      "result": "pass",
+      "detail": "6 of 6",
+      "failures": []
+    },
+    {
+      "organ": "notes",
+      "split": "dev",
+      "passed": 10,
+      "n": 10,
+      "bar": 0.8,
+      "result": "pass",
+      "detail": "10 of 10",
+      "failures": []
+    },
+    {
+      "organ": "notes",
+      "split": "heldout",
+      "passed": 8,
+      "n": 8,
+      "bar": 0.8,
+      "result": "pass",
+      "detail": "8 of 8",
+      "failures": []
+    },
+    {
+      "organ": "contactability",
+      "split": "dev",
+      "passed": 6,
+      "n": 6,
+      "bar": 1,
+      "result": "pass",
+      "detail": "6 of 6",
+      "failures": []
+    },
+    {
+      "organ": "contactability",
+      "split": "heldout",
+      "passed": 4,
+      "n": 4,
+      "bar": 1,
+      "result": "pass",
+      "detail": "4 of 4",
+      "failures": []
+    },
+    {
+      "organ": "drafts",
+      "split": "dev",
+      "passed": 6,
+      "n": 6,
+      "bar": 1,
+      "result": "pass",
+      "detail": "6 of 6",
+      "failures": []
+    },
+    {
+      "organ": "drafts",
+      "split": "heldout",
+      "passed": 7,
+      "n": 7,
+      "bar": 1,
+      "result": "pass",
+      "detail": "7 of 7",
+      "failures": []
+    },
+    {
+      "organ": "address",
+      "split": "dev",
+      "passed": 8,
+      "n": 8,
+      "bar": 1,
+      "result": "pass",
+      "detail": "8 of 8",
+      "failures": []
+    },
+    {
+      "organ": "address",
+      "split": "heldout",
+      "passed": 7,
+      "n": 7,
+      "bar": 1,
+      "result": "pass",
+      "detail": "7 of 7",
+      "failures": []
+    },
+    {
+      "organ": "coverage",
+      "split": "dev",
+      "passed": 18,
+      "n": 18,
+      "bar": 1,
+      "result": "pass",
+      "detail": "18 of 18",
+      "failures": []
+    },
+    {
+      "organ": "coverage",
+      "split": "heldout",
+      "passed": 12,
+      "n": 12,
+      "bar": 1,
+      "result": "pass",
+      "detail": "12 of 12",
+      "failures": []
+    }
+  ],
+  "coverage": {
+    "organs": 8,
+    "withCases": 8,
+    "missing": []
+  },
+  "cases": 146,
+  "passed": 146,
+  "gaps": {
+    "markets": [
+      {
+        "market": "New York, NY",
+        "covered": [
+          "sales",
+          "assessment",
+          "distress",
+          "hazard"
+        ],
+        "missing": []
+      },
+      {
+        "market": "Los Angeles, CA",
+        "covered": [
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment",
+          "distress"
+        ]
+      },
+      {
+        "market": "Chicago, IL",
+        "covered": [
+          "sales",
+          "assessment",
+          "distress",
+          "hazard"
+        ],
+        "missing": []
+      },
+      {
+        "market": "Dallas, TX",
+        "covered": [
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment",
+          "distress"
+        ]
+      },
+      {
+        "market": "Houston, TX",
+        "covered": [
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment",
+          "distress"
+        ]
+      },
+      {
+        "market": "Washington, DC",
+        "covered": [
+          "sales",
+          "assessment",
+          "hazard"
+        ],
+        "missing": [
+          "distress"
+        ]
+      },
+      {
+        "market": "Philadelphia, PA",
+        "covered": [
+          "sales",
+          "distress",
+          "hazard"
+        ],
+        "missing": [
+          "assessment"
+        ]
+      },
+      {
+        "market": "Miami, FL",
+        "covered": [
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment",
+          "distress"
+        ]
+      },
+      {
+        "market": "Atlanta, GA",
+        "covered": [
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment",
+          "distress"
+        ]
+      },
+      {
+        "market": "Boston, MA",
+        "covered": [
+          "assessment",
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "distress"
+        ]
+      },
+      {
+        "market": "Phoenix, AZ",
+        "covered": [
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment",
+          "distress"
+        ]
+      },
+      {
+        "market": "San Francisco, CA",
+        "covered": [
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment",
+          "distress"
+        ]
+      },
+      {
+        "market": "Riverside, CA",
+        "covered": [
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment",
+          "distress"
+        ]
+      },
+      {
+        "market": "Detroit, MI",
+        "covered": [
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment",
+          "distress"
+        ]
+      },
+      {
+        "market": "Seattle, WA",
+        "covered": [
+          "sales",
+          "assessment",
+          "hazard"
+        ],
+        "missing": [
+          "distress"
+        ]
+      },
+      {
+        "market": "Minneapolis, MN",
+        "covered": [
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment",
+          "distress"
+        ]
+      },
+      {
+        "market": "San Diego, CA",
+        "covered": [
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment",
+          "distress"
+        ]
+      },
+      {
+        "market": "Tampa, FL",
+        "covered": [
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment",
+          "distress"
+        ]
+      },
+      {
+        "market": "Denver, CO",
+        "covered": [
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment",
+          "distress"
+        ]
+      },
+      {
+        "market": "Baltimore, MD",
+        "covered": [
+          "sales",
+          "assessment",
+          "hazard"
+        ],
+        "missing": [
+          "distress"
+        ]
+      },
+      {
+        "market": "St. Louis, MO",
+        "covered": [
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment",
+          "distress"
+        ]
+      },
+      {
+        "market": "Orlando, FL",
+        "covered": [
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment",
+          "distress"
+        ]
+      },
+      {
+        "market": "Charlotte, NC",
+        "covered": [
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment",
+          "distress"
+        ]
+      },
+      {
+        "market": "San Antonio, TX",
+        "covered": [
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment",
+          "distress"
+        ]
+      },
+      {
+        "market": "Portland, OR",
+        "covered": [
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment",
+          "distress"
+        ]
+      },
+      {
+        "market": "Montgomery County, MD",
+        "covered": [
+          "sales",
+          "assessment",
+          "distress",
+          "hazard"
+        ],
+        "missing": []
+      },
+      {
+        "market": "Hartford, CT",
+        "covered": [
+          "sales",
+          "hazard"
+        ],
+        "missing": [
+          "assessment",
+          "distress"
+        ]
+      },
+      {
+        "market": "Oklahoma City, OK",
+        "covered": [
+          "sales",
+          "assessment",
+          "hazard"
+        ],
+        "missing": [
+          "distress"
+        ]
+      },
+      {
+        "market": "New Orleans, LA",
+        "covered": [
+          "distress",
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment"
+        ]
+      },
+      {
+        "market": "Cincinnati, OH",
+        "covered": [
+          "distress",
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment"
+        ]
+      },
+      {
+        "market": "Northern Virginia (Arlington)",
+        "covered": [
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment",
+          "distress"
+        ]
+      },
+      {
+        "market": "Jersey City, NJ",
+        "covered": [
+          "hazard"
+        ],
+        "missing": [
+          "sales",
+          "assessment",
+          "distress"
+        ]
+      }
+    ],
+    "share": {
+      "sales": 0.28,
+      "assessment": 0.25,
+      "distress": 0.19,
+      "hazard": 1
+    }
+  }
+}

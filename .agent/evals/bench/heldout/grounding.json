@@ -1,0 +1,9 @@
+{"_about": "Held-out EvidenceCard contract cases (organ: grounding).",
+ "cases": [
+  {"id": "gr-held-01", "valid": true, "card": {"scout": "property", "claim": "Assessed value", "value": "$388,200", "confidence": "B", "sources": [{"name": "Maryland SDAT", "as_of": "2025-01"}]}},
+  {"id": "gr-held-02", "valid": false, "card": {"scout": "people", "claim": "Owner phone", "value": "+1 301 555 0100", "confidence": "C", "sources": []}},
+  {"id": "gr-held-03", "valid": false, "card": {"scout": "market", "claim": "Days on market", "value": 12, "confidence": "Z", "sources": [{"name": "MLS"}]}},
+  {"id": "gr-held-04", "valid": false, "card": {"scout": "market", "claim": "", "value": "$1", "confidence": "C", "sources": [{"name": "X"}]}},
+  {"id": "gr-held-05", "valid": false, "card": {"scout": "market", "claim": "Last sale", "value": "$300,000", "confidence": "C", "sources": [{"name": "County", "as_of": "not-a-date"}]}},
+  {"id": "gr-held-06", "valid": true, "card": {"scout": "market", "claim": "Open sale records", "value": null, "confidence": "D", "sources": [], "reasoning": "Public sale records don't cover this market yet."}}
+ ]}

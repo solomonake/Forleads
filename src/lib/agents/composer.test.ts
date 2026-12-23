@@ -66,14 +66,26 @@ describe("composeBest — live Claude with total fallback", () => {
       throw new Error("network down");
     };
     const out = await composeBest(input());
-    expect(out.promptVersion).toBe("composer-1.2.0"); // template, not live
+    expect(out.promptVersion).toBe("composer-1.3.0"); // template, not live
     expect((out.payload as { subject: string }).subject).toContain("12 Oak St");
+  });
+
+  it("appends the opt-out line in code when the live model leaves it out", async () => {
+    claude.impl = async () => ({ subject: "About 12 Oak St", body: "Happy to help whenever you're ready.\n\nSam" });
+    const body = ((await composeBest(input())).payload as { body: string }).body;
+    expect(body).toMatch(/just reply and let me know, and I won't reach out again\.$/);
+  });
+
+  it("keeps a live draft's own opt-out line instead of doubling it", async () => {
+    claude.impl = async () => ({ subject: "Hi", body: "Reply STOP and I won't contact you again.\n\nSam" });
+    const body = ((await composeBest(input())).payload as { body: string }).body;
+    expect(body).not.toContain("just reply and let me know");
   });
 
   it("falls back when the model returns an empty draft", async () => {
     claude.impl = async () => ({ subject: "", body: "   " });
     const out = await composeBest(input());
-    expect(out.promptVersion).toBe("composer-1.2.0");
+    expect(out.promptVersion).toBe("composer-1.3.0");
   });
 
   it("uses the live draft when the model returns valid JSON", async () => {
@@ -102,6 +114,6 @@ describe("composeBest — live Claude with total fallback", () => {
   it("does not call Claude for non-text actions, even in live mode", async () => {
     const out = await composeBest(input({ actionType: "task" }));
     expect(claude.calls).toBe(0);
-    expect(out.promptVersion).toBe("composer-1.2.0");
+    expect(out.promptVersion).toBe("composer-1.3.0");
   });
 });

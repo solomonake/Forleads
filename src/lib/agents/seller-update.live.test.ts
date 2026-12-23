@@ -79,7 +79,7 @@ describe("composeSellerUpdateBest", () => {
       throw new Error("network down");
     };
     const out = await composeSellerUpdateBest(input());
-    expect(out.promptVersion).toBe("composer-1.2.0");
+    expect(out.promptVersion).toBe("composer-1.3.0");
     expect(out.fallbackReason).toBe("network down");
     expect((out.payload as { subject: string }).subject).toContain("showings for 12 Oak St");
   });
@@ -87,7 +87,7 @@ describe("composeSellerUpdateBest", () => {
   it("throws through the live path and falls back when the model returns empty text", async () => {
     claude.impl = async () => ({ subject: "", body: "   " });
     const out = await composeSellerUpdateBest(input());
-    expect(out.promptVersion).toBe("composer-1.2.0");
+    expect(out.promptVersion).toBe("composer-1.3.0");
     expect(out.fallbackReason).toContain("empty email");
   });
 

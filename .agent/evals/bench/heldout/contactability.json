@@ -1,0 +1,7 @@
+{"_about": "Held-out permission passports (organ: contactability).",
+ "cases": [
+  {"id": "ct-held-01", "contact": {"phone": "+13015550100", "optOutSms": true, "smsPermission": "allowed", "callPermission": "allowed", "relationshipBasis": "Sphere: neighbor"}, "summary": "contactable", "channels": {"sms": "blocked", "call": "allowed"}},
+  {"id": "ct-held-02", "contact": {"email": "  "}, "summary": "missing"},
+  {"id": "ct-held-03", "contact": {"email": "a@example.com", "emailPermission": "opted_out"}, "summary": "blocked", "channels": {"email": "blocked"}},
+  {"id": "ct-held-04", "contact": {"email": "a@example.com", "source": "agent_entered", "sourceLabel": "Open house sign-in", "emailPermission": "allowed"}, "summary": "contactable", "channels": {"email": "allowed"}}
+ ]}

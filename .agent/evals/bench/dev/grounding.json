@@ -1,0 +1,11 @@
+{"_about": "EvidenceCard no-naked-number contract (organ: grounding). valid=false cards must be rejected before persistence.",
+ "cases": [
+  {"id": "gr-dev-01", "valid": true, "card": {"scout": "market", "claim": "Open sale record", "value": "$410,000 on 2024-05-01", "confidence": "C", "sources": [{"name": "Maryland SDAT", "url": "https://sdat.dat.maryland.gov", "as_of": "2024-05-01"}]}},
+  {"id": "gr-dev-02", "valid": false, "card": {"scout": "market", "claim": "Estimated value", "value": "$525,000", "confidence": "B", "sources": []}},
+  {"id": "gr-dev-03", "valid": false, "card": {"scout": "market", "claim": "Estimated value", "value": null, "confidence": "B", "sources": [{"name": "County"}]}},
+  {"id": "gr-dev-04", "valid": true, "card": {"scout": "risk", "claim": "Flood risk", "value": null, "confidence": "D", "sources": [], "reasoning": "No public hazard map covers this point yet."}},
+  {"id": "gr-dev-05", "valid": false, "card": {"scout": "risk", "claim": "Flood risk", "value": "Zone X", "confidence": "D", "sources": [], "reasoning": "guess"}},
+  {"id": "gr-dev-06", "valid": false, "card": {"scout": "property", "claim": "Year built", "value": 1987, "confidence": "A", "sources": [{"name": "Assessor", "as_of": "2031-01-01"}]}},
+  {"id": "gr-dev-07", "valid": false, "card": {"scout": "property", "claim": "Year built", "value": 1987, "confidence": "A", "sources": [{"name": ""}]}},
+  {"id": "gr-dev-08", "valid": false, "card": {"scout": "zillow", "claim": "Zestimate", "value": "$500,000", "confidence": "B", "sources": [{"name": "Zillow"}]}}
+ ]}

@@ -1,0 +1,15 @@
+{"_about": "Held-out coverage truth (organ: coverage).",
+ "cases": [
+  {"id": "cv-held-01", "lng": -77.1, "lat": 38.88, "kind": "sales", "sources": []},
+  {"id": "cv-held-02", "lng": -74.0776, "lat": 40.7282, "kind": "sales", "sources": []},
+  {"id": "cv-held-03", "lng": -74.0776, "lat": 40.7282, "kind": "distress", "sources": []},
+  {"id": "cv-held-04", "lng": -73.2121, "lat": 44.4759, "kind": "assessment", "sources": []},
+  {"id": "cv-held-05", "lng": -114.07, "lat": 51.05, "kind": "hazard", "sources": []},
+  {"id": "cv-held-06", "lng": -81.78, "lat": 24.56, "kind": "hazard", "sources": ["fema-nfhl-flood"]},
+  {"id": "cv-held-07", "lng": -157.86, "lat": 21.31, "kind": "hazard", "sources": ["fema-nfhl-flood"]},
+  {"id": "cv-held-08", "lng": -87.3464, "lat": 41.5934, "kind": "distress", "sources": []},
+  {"id": "cv-held-09", "lng": -97.5164, "lat": 35.4676, "kind": "sales", "sources": ["oklahoma-county-sales"]},
+  {"id": "cv-held-10", "lng": -75.5467, "lat": 39.7447, "kind": "sales", "sources": []},
+  {"id": "cv-held-11", "lng": -77.0261, "lat": 38.9907, "kind": "distress", "sources": ["montgomery-md-code-violations"]},
+  {"id": "cv-held-12", "lng": -76.6122, "lat": 39.2904, "kind": "assessment", "sources": ["maryland-sdat-assessments"]}
+ ]}
