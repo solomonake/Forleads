@@ -64,4 +64,4 @@ Recorded results (2026-12-24):
 - [x] Tests cover restart and concurrency on real Postgres
 - [x] Existing tests pass
 - [x] Note records actual results
-- [ ] PR opened, not merged
+- [x] PR opened, not merged
