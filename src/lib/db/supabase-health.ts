@@ -18,6 +18,11 @@ const REQUIRED_SCHEMA = [
     columns: "result_json",
   },
   {
+    label: "connector idempotency ledger",
+    table: "connector_idempotency",
+    columns: "idempotency_key,status,result_json",
+  },
+  {
     label: "encrypted connector credentials",
     table: "connector_credential",
     columns: "id",

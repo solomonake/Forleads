@@ -71,7 +71,7 @@ npm run agent:scorecard
 - **Fail-closed compliance:** every outbound artifact is screened; a blocking flag makes it un-approvable. (`src/lib/agents/compliance.ts`, DB `compliance_gate` check)
 - **Human gate:** nothing sends without explicit approve. Email = draft-first.
 - **Revision-safe review:** edits persist, rerun compliance, and invalidate stale approvals.
-- **Idempotent connector writes:** retries never duplicate side effects. (`src/lib/connectors/idempotency.ts`, DB `connector_write.idempotency_key UNIQUE`)
+- **Idempotent connector writes:** retries never duplicate side effects. (`src/lib/connectors/idempotency.ts`, DB `connector_idempotency.idempotency_key` and `connector_write.idempotency_key UNIQUE`)
 - **Auditability:** every artifact has an Agent Trace; every loop run is logged.
 - **No protected attributes stored; no secrets client-side.**
 
