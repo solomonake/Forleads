@@ -1,39 +1,36 @@
 # Current agent checkpoint
 
-Generated: 2026-12-16T08:27:25.799Z
+Generated: 2026-12-24T10:03:16.506Z
 
 ## State
-- Branch: `claude/amazing-ptolemy-8cs1ix`
-- Commit: `5c3647ddf770`
+- Branch: `cursor/durable-connector-idempotency-2d12`
+- Commit: `a10c3421bc73`
 - Worktree: dirty
 - Changed files:
-  - M .agent/decisions.md
+  - M .agent/handoffs/current.md
+  -  M .agent/metrics/runs.jsonl
+  -  M .github/workflows/ci.yml
+  -  M README.md
+  -  M package-lock.json
   -  M package.json
-  -  M src/app/globals.css
-  -  M src/components/MapWorkspace.tsx
-  -  M src/components/Pipeline.tsx
-  -  M src/lib/agents/compliance.ts
-  -  M src/lib/agents/composer.test.ts
-  -  M src/lib/agents/composer.ts
-  -  M src/lib/agents/notes.ts
-  -  M src/lib/agents/seller-update.live.test.ts
-  -  M src/lib/providers/catalog.ts
-  - ?? .agent/evals/bench/
-  - ?? docs/Forleads_DataGaps_v1.md
-  - ?? scripts/bench.mjs
-  - ?? src/lib/bench/
-  - ?? src/lib/providers/jurisdictions.json
-  - ?? src/lib/providers/jurisdictions.test.ts
-  - ?? src/lib/providers/jurisdictions.ts
+  -  M src/lib/connectors/idempotency.test.ts
+  -  M src/lib/connectors/idempotency.ts
+  -  M src/lib/db/supabase-health.ts
+  - ?? .agent/plans/durable-connector-idempotency.md
+  - ?? src/lib/connectors/idempotency-postgres.ts
+  - ?? src/lib/connectors/idempotency-store.test.ts
+  - ?? src/lib/connectors/idempotency-store.ts
+  - ?? src/lib/connectors/idempotency.postgres.test.ts
+  - ?? supabase/migrations/0014_connector_idempotency.sql
 
 ## Goal
-Forleads bench (SRL port), launchpad cleanup, data gaps
+Make connector idempotency durable
 
 ## Completed
-Bench 139/139 (baseline 82/139); fixed fair housing, opt-out precedence, draft grounding, address matching, jurisdiction coverage; launchpad slimmed; high gate green
+Durable once() ledger, migration 0014, Postgres restart/concurrency tests, high gate passed
 
 ## Next exact action
-Open draft PR; close data gap #1 (top-metro sales/assessment sources) with live-verified catalog entries
+Commit, push, open PR; do not merge or apply hosted migration
 
 ## Blockers
 none
@@ -42,7 +39,7 @@ none
 In-scope read, edit, test, branch, commit, push, and draft PR are allowed; secrets, spending, destructive actions, and external communication require the user.
 
 ## Verification proof
-npm run agent:check -- --risk=high PASS; npm run bench 139/139
+none
 
 ## Cold-start sequence
 1. Read `AGENTS.md`, `.agent/AGENT_OS.md`, this checkpoint, and the linked plan.
