@@ -1,10 +1,22 @@
 # Forleads
 
-**The living-map agentic CRM for real-estate agents.** Every address is a lead; a bounded swarm of grounded AI scouts does the homework, the outreach, and the follow-up — **grounded, never guessed.**
+A map and follow-up tool for real-estate agents. Pick an address, see what is
+known about it, and get a draft message to approve.
 
-> There is no free, global, accurate property-price database. So Forleads never pretends there is. Every claim it shows is **grounded with a citation and a confidence grade (A–D)**, and everything it can't prove is labeled an estimate with its reasoning. **Trust is the product.**
+**[Open the site](https://forleads.vercel.app)** · [Set it up](docs/SETUP.md) · [Accessibility](ACCESSIBILITY.md)
 
-This repo is a **production-grade vertical slice**: a real architecture (typed contracts, bounded multi-agent swarm, fail-closed compliance, durable loop engine, idempotent connectors, full auditability) that runs **end-to-end locally with zero credentials** in mock mode, and flips provider-by-provider to live with env vars.
+![A map with a panel of facts about 12 Oak Street, each with a grade and a source](docs/images/evidence-cards.png)
+
+*Practice mode, running on a laptop with no keys. The address and its facts are made up for practice.*
+
+**It says when it does not know.** There is no free, worldwide source of correct
+property prices, so an AI helper is tempted to guess. Here, each fact carries a
+source and a grade from A to D. Grade D means "we could not find this", and it
+is not allowed to carry a value. The code and the database both check that rule.
+
+**It does not send anything by itself.** Every message passes a rules check, then
+waits for a person to approve it. If the check blocks a message, it cannot be
+approved.
 
 ---
 
@@ -30,7 +42,7 @@ npm run dev
 # open http://localhost:3000
 ```
 
-Everything works in **mock mode** — no API keys required. Try the [end-to-end test script](#what-to-test--what-feedback-i-want) below.
+Everything works in **mock mode**, with no API keys. Try the [end-to-end test script](#what-to-test--what-feedback-i-want) below.
 
 Other scripts:
 
@@ -53,7 +65,7 @@ npm run agent:scorecard
 | Module | Responsibility |
 |---|---|
 | `src/lib/core` | Domain types + the **EvidenceCard contract**, ids, idempotency keys, geo/H3 |
-| `src/lib/design` | "Cartographic Luxe" design tokens — the single source of truth for color/type/motion |
+| `src/lib/design` | "Cartographic Luxe" design tokens, the single source of truth for color/type/motion |
 | `src/lib/evidence` | EvidenceCard **validation** + grading + grounding (no naked numbers, enforced in code) |
 | `src/lib/agents` | Dispatcher · Scouts · Reducer · Notes classifier · Composer · **Compliance linter** · Agent Trace |
 | `src/lib/providers` | PropertyData / Imagery / Geocode providers (mock + real OSM/Photon/Mapillary) |
@@ -79,13 +91,15 @@ npm run agent:scorecard
 
 ## Live in production vs demo-only
 
-What https://forleads.vercel.app actually does, from the 2026-11-07 audit and
-this branch's `/api/health` capability report. "Demo-only" means it runs in
+What https://forleads.vercel.app does when its database is up, from the
+2026-11-07 audit and the `/api/health` report. On 2026-12-25 `/api/health`
+answered 503 because the database could not be reached, so nothing that needs
+saved data works on the live site until that is fixed. "Demo-only" means it runs in
 local mock mode (`npm run dev`) and is **not** what a production user gets.
 
 | Feature | Production (live site) | Demo / mock only |
 |---|---|---|
-| Map, fly-to, aerial toggle | **Live** once PR #59 is on main (OpenFreeMap + Esri, keyless). Until then `main` serves CARTO "API KEY REQUIRED" tiles | same |
+| Map, fly-to, aerial toggle | **Live** (OpenFreeMap + Esri, keyless) | same |
 | Address search | **Live.** Public Photon typeahead, Nominatim for a single Enter lookup | mock gazetteer ("12 Oak Street" is a mock address; live it matches places in New York and Sydney) |
 | Scout pass (evidence cards) | **Live, after Google sign-in only.** Signed out, research shows a sign-in panel | runs signed out (demo writes allowed in `next dev`) |
 | Property facts | **Live.** OSM building tags (A only when the building outline contains the point, else C) plus the built-in open-data catalog (about 23 official datasets: US, CA, UK, FR) | deterministic OSM-style facts |
@@ -160,13 +174,10 @@ Montgomery County, MD is in the open-data catalog, so official records can
 ground the cards. Signed out, you get the sign-in panel instead of a scout pass.
 
 1. **The magic loop.** ⌘K → pick "12 Oak Street" (mock address) → watch it fly in while cards stream. Add note "Knocked, no answer" → draft writes itself → open "Why?" → Approve.
-2. **Grounding honesty.** Note the **Market → grade D** card ("no comps in free tier", mock mode). That's the point — it never fakes a number.
-3. **Compliance fail-closed.** The quick-note "Knocked, no answer" includes "kids' bikes" — the composer strips it (see the Trace's *Excluded*). Try drafting copy with "great for families" and watch it get **blocked**.
-4. **Idempotency.** Approve the same draft from the Review Tray and again from Approvals — second write is `deduped`.
+2. **Grounding honesty.** Note the **Market → grade D** card ("no comps in free tier", mock mode). That's the point: it never fakes a number.
+3. **Compliance fail-closed.** The quick-note "Knocked, no answer" includes "kids' bikes", and the composer strips it (see the Trace's *Excluded*). Try drafting copy with "great for families" and watch it get **blocked**.
+4. **Idempotency.** Approve the same draft from the Review Tray and again from Approvals. The second write is `deduped`.
 5. **Loops + report.** Automations → pick the lead → "Run now" on No-contact → check Approvals → Reports metrics update.
 
 **Feedback that helps most:** (a) does the fly-to → cards moment *feel* magical or slow? (b) are the evidence grades believable/legible? (c) is the Review Tray copy good enough to send? (d) any place a number appears without a grade (that's a bug)? (e) which connector you'd want live first.
 
----
-
-*Built per the `docs/` constitution. Verify free-tier limits at build time — they change.*
