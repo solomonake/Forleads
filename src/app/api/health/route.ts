@@ -49,12 +49,17 @@ export const GET = withRoute("health", async () => {
     );
   } catch (error) {
     console.error("[forleads] health check failed", error);
+    const reason = persistenceFailureReason(error);
     return NextResponse.json(
       {
         ok: false,
         error: "persistence unavailable",
-        reason: persistenceFailureReason(error),
-        ...body(report),
+        reason,
+        // The report only looks at settings. This check just failed, so say so.
+        ...body({
+          ...report,
+          persistence: { ...report.persistence, status: "client_error", detail: reason },
+        }),
       },
       { status: 503, headers: { "Retry-After": "30" } },
     );

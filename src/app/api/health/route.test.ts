@@ -38,7 +38,9 @@ describe("/api/health 503 shape", () => {
     expect(body.productionPolicy).toHaveProperty("liveModeViolations");
     expect(body.capabilities.agent).toHaveProperty("status");
     expect(body.capabilities.agent).toHaveProperty("keyConfigured");
-    expect(Array.isArray(body.degraded)).toBe(true);
+    expect(body.degraded).toContain("persistence");
+    expect(body.capabilities.persistence.status).toBe("client_error");
+    expect(body.modes.persistence).toBe("client_error");
   });
 });
 
