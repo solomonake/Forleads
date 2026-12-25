@@ -7,7 +7,7 @@ import {
   type CapabilityReport,
 } from "@/lib/core/capabilities";
 import { getRepo } from "@/lib/db";
-import { assertSupabaseSchema } from "@/lib/db/supabase-health";
+import { assertSupabaseSchema, persistenceFailureReason } from "@/lib/db/supabase-health";
 import { withRoute } from "@/lib/observability";
 
 export const dynamic = "force-dynamic";
@@ -38,9 +38,10 @@ function body(report: CapabilityReport) {
 export const GET = withRoute("health", async () => {
   const report = await capabilityReport();
   try {
+    // Schema first: its errors carry the reason reported below.
+    await assertSupabaseSchema();
     const repo = await getRepo();
     await repo.listLeads("00000000-0000-0000-0000-000000000001");
-    await assertSupabaseSchema();
     const liveModeViolations = coreLiveModeViolations();
     return NextResponse.json(
       { ok: liveModeViolations.length === 0, ...body(report) },
@@ -48,8 +49,18 @@ export const GET = withRoute("health", async () => {
     );
   } catch (error) {
     console.error("[forleads] health check failed", error);
+    const reason = persistenceFailureReason(error);
     return NextResponse.json(
-      { ok: false, error: "persistence unavailable", ...body(report) },
+      {
+        ok: false,
+        error: "persistence unavailable",
+        reason,
+        // The report only looks at settings. This check just failed, so say so.
+        ...body({
+          ...report,
+          persistence: { ...report.persistence, status: "client_error", detail: reason },
+        }),
+      },
       { status: 503, headers: { "Retry-After": "30" } },
     );
   }
