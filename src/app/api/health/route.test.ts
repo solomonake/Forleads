@@ -8,6 +8,7 @@ vi.mock("@/lib/db/supabase-health", () => ({
   assertSupabaseSchema: async () => {
     throw new Error("required schema unavailable: memory.h3_index does not exist");
   },
+  persistenceFailureReason: () => "schema_out_of_date",
 }));
 
 import { GET } from "./route";
@@ -26,7 +27,12 @@ describe("/api/health 503 shape", () => {
 
   it("keeps the old keys and adds capabilities and degraded (G10)", async () => {
     const body = await (await GET(getReq())).json();
-    expect(body).toMatchObject({ ok: false, error: "persistence unavailable" });
+    expect(body).toMatchObject({
+      ok: false,
+      error: "persistence unavailable",
+      reason: "schema_out_of_date",
+    });
+    expect(JSON.stringify(body)).not.toContain("h3_index");
     expect(Object.keys(body.modes).sort()).toEqual(["agent", "geocoder", "imagery", "persistence", "property"]);
     expect(body.productionPolicy).toHaveProperty("mockConnectorWritesAllowed");
     expect(body.productionPolicy).toHaveProperty("liveModeViolations");

@@ -77,7 +77,7 @@ export async function runSmoke(baseUrl, { fetchImpl = fetch, styleUrl = basemapS
   await check("health ok", async () => {
     const res = await get(fetchImpl, `${base}/api/health`, "application/json");
     const body = await res.json().catch(() => null);
-    if (res.status !== 200) throw new Error(`/api/health returned ${res.status}${body?.error ? ` (${body.error})` : ""}`);
+    if (res.status !== 200) throw new Error(`/api/health returned ${res.status}${body?.error ? ` (${[body.error, body.reason].filter(Boolean).join(": ")})` : ""}`);
     if (body?.ok !== true) throw new Error(`/api/health ok is ${JSON.stringify(body?.ok)}`);
     const degraded = Array.isArray(body.degraded) && body.degraded.length ? ` (degraded: ${body.degraded.join(", ")})` : "";
     return `200, ok: true${degraded}`;
