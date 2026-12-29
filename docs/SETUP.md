@@ -13,7 +13,7 @@ Order I recommend: **1) Git/GitHub → 2) Vercel (web is live) → 3) Supabase (
 ### One-time: create the repo and push
 
 ```bash
-# from the project root: /Users/preciousmuwanguzi/Desktop/Forleads
+# from the project root
 git add -A
 git commit -m "Forleads: production vertical slice"
 
